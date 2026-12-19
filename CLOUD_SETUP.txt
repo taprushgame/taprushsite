@@ -1,0 +1,31 @@
+TAP RUSH: switch on online saving (free, about 10 minutes)
+============================================================
+Without this, progress is saved on each phone and moves between phones with the Save Code (Profile screen).
+With this, every change saves online automatically and a player can restore on any phone with their Player ID.
+
+1. Go to https://console.firebase.google.com and sign in with a Google account.
+2. Click "Create a project", name it (for example taprush), skip Analytics.
+3. In the left menu choose Build > Realtime Database > Create Database. Pick a location near your players. Start in LOCKED mode.
+4. Open the "Rules" tab, delete what is there, paste this, and press Publish:
+
+{
+  "rules": {
+    "players": {
+      "$pid": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.hasChildren(['t','d']) && $pid.length >= 16"
+      }
+    }
+  }
+}
+
+   Players can only reach their own data if they know their long private Player ID. Nobody can list all players.
+5. On the "Data" tab, copy the address at the top. It looks like https://taprush-default-rtdb.firebaseio.com
+6. Open index.html in a text editor (Notepad works). Search for:   var CLOUD_URL='';
+   Paste your address between the quotes:   var CLOUD_URL='https://taprush-default-rtdb.firebaseio.com';
+7. Save, drag the TapRush_site folder onto Netlify again. Done.
+
+Check it works: play one run, open Profile. It should say "Cloud save is ON".
+Note: this stores progress only. It is not a login system, so tell players to keep their Player ID private.
+Real leaderboards and purchase protection need a proper account system later (Firebase Authentication).
