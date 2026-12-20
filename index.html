@@ -253,6 +253,8 @@ html[data-theme="bright"] .gcard,html[data-theme="bright"] .gcard *:not(button){
 .spsay{display:flex;align-items:center;gap:10px;margin:8px auto;padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.09);max-width:340px;text-align:left;font-weight:700;font-size:14px}
 .spsay canvas{width:56px;height:56px;flex:none}
 
+#memCv{z-index:0} #memBody .govr{z-index:4} .goldpop{z-index:8}
+
 </style>
 </head>
 <body>
@@ -261,7 +263,7 @@ html[data-theme="bright"] .gcard,html[data-theme="bright"] .gcard *:not(button){
 
 <div class="screen" id="menu">
   <h1>TAP <span>RUSH</span></h1>
-  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.15.0</small></p>
+  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.17.0</small></p>
   <div id="teaser"></div><div id="wishCard" style="display:none"></div>
   <button class="chal" id="chalBtn" style="display:none">ACCEPT CHALLENGE<small id="chalInfo"></small></button>
   <div class="durrow" id="durRow">
@@ -332,7 +334,7 @@ html[data-theme="bright"] .gcard,html[data-theme="bright"] .gcard *:not(button){
   <h3>Your progress</h3><div id="statGrid" class="sgrid"></div>
   <h3>Save and sync</h3>
   <div class="pcard" style="gap:8px">
-    <p class="tag" id="cloudInfo" style="margin:0"></p>
+    <button class="primary" id="acctBtn">Sign in / Create account</button><p class="tag" id="acctInfo" style="margin:0"></p><p class="tag" id="cloudInfo" style="margin:0"></p>
     <div id="cloudBox" class="hidden" style="display:flex;flex-direction:column;gap:6px;align-items:center;width:100%"><div class="fine">Your Player ID (keep it private):</div><input id="pidShow" type="text" readonly><div class="fine">Restore on another phone:</div><input id="pidIn" type="text" placeholder="Paste Player ID" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="secondary" id="pidGo">Restore from cloud</button></div>
     <div class="fine" style="margin-top:4px">Save Code: works with no internet. Copy it somewhere safe and paste it on any phone to continue.</div>
     <textarea id="saveCode" readonly></textarea><button class="secondary" id="saveCopy">Copy Save Code</button>
@@ -860,7 +862,7 @@ const GLBT={"dog":[0.791,0.226,0.0,0.644,0.443,0.485,1.049,0.239,0.966,0.197,0.7
   function rayFloor(vp,nx,ny){ const iv=inv4(vp), X=nx*2-1, Y=1-ny*2; const un=(z)=>{ const v=[X,Y,z,1], o=[0,0,0,0]; for(let r=0;r<4;r++) o[r]=iv[r]*v[0]+iv[4+r]*v[1]+iv[8+r]*v[2]+iv[12+r]*v[3]; return [o[0]/o[3],o[1]/o[3],o[2]/o[3]]; }; const a=un(-1), b=un(1), dy=b[1]-a[1]; if(Math.abs(dy)<1e-6) return null; const k=-a[1]/dy; return [a[0]+(b[0]-a[0])*k,a[2]+(b[2]-a[2])*k]; }
   const FW=[[.62,.45,.3],[.8,.58,.38],[.95,.8,.6],[.55,.55,.6],[.35,.3,.28],[.9,.9,.88]];
   const WC=['#f3e3d0','#cfe6f5','#f6d2dc','#d6efd2','#e6dcf5','#fff1b8'];
-  const WORLD={cozy:{sky:[.75,.88,1]},garden:{sky:[.55,.8,1]},beach:{sky:[.5,.82,1]},space:{sky:[.02,.03,.1]}};
+  const WORLD={snow:{sky:[.62,.76,.95]},candy:{sky:[1,.72,.88]},cozy:{sky:[.75,.88,1]},garden:{sky:[.55,.8,1]},beach:{sky:[.5,.82,1]},space:{sky:[.02,.03,.1]}};
   function boxS(sc,x,y,z,hx,hy,hz,c,mat){ sc.part('q',x,y,z,hx,hy,hz,c,c,mat||'cloth',0,0,0); }
   function box(sc,x,y,z,hx,hy,hz,c,mat,ry){ sc.part('b',x,y,z,hx,hy,hz,c,c,mat||'cloth',0,ry||0,0); }
   function cyl(sc,x,y,z,r,h,c,mat){ sc.part('y',x,y,z,r,h,r,c,c,mat||'cloth'); }
@@ -1050,12 +1052,25 @@ const GLBT={"dog":[0.791,0.226,0.0,0.644,0.443,0.485,1.049,0.239,0.966,0.197,0.7
         const sd=1, hv=h; if(hv>.25){ const x=4.2+h2*3.8; for(let j=0;j<6;j++) sc.part('y',x+j*.05,j*.5,z,.13,.55,.13,[.52,.38,.22],[.52,.38,.22],'wood',0,0,.1); for(let j=0;j<7;j++){ const a=j/7*6.28+Math.sin(t*.8+n)*.08; sc.part('s',x+.3+Math.cos(a)*.75,2.95,z+Math.sin(a)*.75,.75*pul,.07,.22,[.2,.65,.3],[.3,.8,.4],'soft',0,-a,Math.cos(a)*.55); } }
         if(h3>.7) { const x=3.8; cyl(sc,x,0,z,.035,2.0,[.92,.92,.92],'metal'); sc.part('c',x,2.0,z,1.2,.5,1.2,h2>.5?[.95,.3,.3]:[.3,.6,.95],[1,1,1],'cloth'); }
         if(h2>.8) ball(sc,5.5,.15,z,.3,[.45,.45,.5],'soft'); if(n%7===0) ball(sc,-6,.5+Math.sin(t*1.2+n)*.12,z,.8,[1,1,1],'cloth'); }
+      else if(w==='snow'){ boxS(sc,0,-.06,z,8,.06,sp/2,odd?[.95,.97,1.1]:[.86,.9,1.0],'soft'); boxS(sc,0,-.03,z,1.9,.03,sp/2,odd?[.62,.74,.92]:[.55,.67,.86],'soft'); boxS(sc,0,-.01,z,.05,.02,sp/2-.4,[.7,.9,1.3],'glow');
+        [-1,1].forEach((sd,i)=>{ const hv=hh(n*2+i); if(hv>.3){ const x=sd*(4.4+hv*4), s0=.8+hv*.9; cyl(sc,x,0,z,.16*s0,.8*s0,[.4,.28,.18],'wood'); sc.part('t',x,.6*s0,z,.95*s0,1.5*s0,.95*s0,[.16,.45,.3],[.2,.55,.36],'soft',0,0,0); sc.part('t',x,1.5*s0,z,.7*s0,1.2*s0,.7*s0,[.18,.5,.33],[.2,.55,.36],'soft',0,0,0); sc.part('t',x,2.3*s0,z,.45*s0,.8*s0,.45*s0,[1.2,1.25,1.4],[1.2,1.25,1.4],'soft',0,0,0); } });
+        if(n%9===0){ [-1,1].forEach(sd=>{ cyl(sc,sd*2.3,0,z,.06,1.4,[.4,.45,.55],'metal'); ball(sc,sd*2.3,1.5,z,.16*pul,[.5,.8,1.4],'glow'); }); }
+        if(n%5===0) sc.part('t',side*(14+h*7),0,z,5+h*3,8+h2*5,5+h*3,[.55,.65,.85],[1.2,1.25,1.4],'soft',0,0,0);
+        for(let k=0;k<3;k++){ const fx0=side*(1.5+hh(n+k*7)*7), fy=6-((t*1.3+hh(n+k)*9)%6.5); ball(sc,fx0,fy,z+k*.4,.07,[1.3,1.3,1.4],'glow'); }
+        if(n%8===0) boxS(sc,0,9+h*2,z,18,.35,.2,hsv(.45+h*.25+t*.04,.7,1),'glow'); }
+      else if(w==='candy'){ boxS(sc,0,-.06,z,8,.06,sp/2,odd?[1.3,.75,.95]:[1.2,.65,.88],'soft'); boxS(sc,0,-.03,z,1.9,.03,sp/2,odd?[1.4,1.3,1.45]:[1.25,1.15,1.35],'soft'); boxS(sc,0,-.01,z,.07,.02,sp/2-.5,[1.4,.5,.7],'soft');
+        [-1,1].forEach((sd,i)=>{ const hv=hh(n*2+i); if(hv>.3){ const x=sd*(4.2+hv*3.8), s0=.9+hv*.7, col=hsv(hv*5,.65,1.1); cyl(sc,x,0,z,.07*s0,1.8*s0,[1.3,1.3,1.35],'metal'); ball(sc,x,2.3*s0,z,.95*s0*pul,col,'gloss'); ball(sc,x,2.3*s0,z+.5*s0,.62*s0,[1.4,1.4,1.4],'gloss'); ball(sc,x,2.3*s0,z+.62*s0,.3*s0,col,'gloss'); } });
+        if(h3>.6) ball(sc,side*(3.4+h*2.2),.35,z,.45,hsv(h2*3,.6,1.1),'gloss');
+        if(n%5===0) { ball(sc,side*(11+h*5),6+h3*2,z,1.6,[1.45,.95,1.25],'soft'); ball(sc,side*(11+h*5)+1.1,6.3+h3*2,z,1.1,[1.45,1.05,1.3],'soft'); }
+        if(n%7===0) boxS(sc,0,1.9,z,1.9,.1,.1,hsv(n*.09+t*.2,.55,1.1),'glow'); }
       else { boxS(sc,0,-.06,z,3.4,.06,sp/2,odd?[.2,.24,.36]:[.15,.18,.28],'metal'); boxS(sc,0,-.02,z,.05,.02,sp/2-.3,[.1,.8,1],'glow'); boxS(sc,-2.3,-.02,z,.05,.02,sp/2,[.1,.8,1],'glow'); boxS(sc,2.3,-.02,z,.05,.02,sp/2,[.1,.8,1],'glow');
         if(n%2===0) [-1,1].forEach(sd=>{ boxS(sc,sd*3.5,.45,z,.1,.45,.1,[.3,.34,.46],'metal'); ball(sc,sd*3.5,1.0,z,.15*pul,mulc([.2,.9,1],.6+.4*beat+.2*combo),'glow'); });
         if(h>.45){ const x=side*(5+h2*5), y=1+h3*4; sc.part('s',x,y,z,.5+h*.4,.35,.45,[.4,.36,.34],[.5,.45,.42],'soft',t*.3+n,t*.2,0); } if(h3>.8) sc.part('c',-side*(5+h*3),1.4+Math.sin(t*1.3+n)*.2,z,.22,.8,.22,[.5,.2,1],[.8,.6,1],'glow',0,t,0); }
     }
     if(w==='garden'){ for(let i=-3;i<=3;i++) ball(sc,i*14,-3,-82,10,[.4,.82,.34],'soft'); ball(sc,12,16,-80,3,mulc([1,.95,.6],1-NIGHT),'glow'); }
     else if(w==='beach'){ ball(sc,12,16,-80,3,mulc([1,.95,.6],1-NIGHT),'glow'); }
+    else if(w==='snow'){ for(let i=-3;i<=3;i++) sc.part('t',i*16,-2,-84,12,20+(i&1)*6,10,[.7,.78,.92],[1.3,1.35,1.45],'soft',0,0,0); ball(sc,-14,16,-80,2.6,[1.3,1.3,1.2],'glow'); }
+    else if(w==='candy'){ for(let i=-3;i<=3;i++) ball(sc,i*14,-3,-82,10,i&1?[1.45,.8,1.1]:[1.3,.95,1.4],'soft'); ball(sc,12,16,-80,3,[1.5,1.3,.9],'glow'); }
     else { for(let i=0;i<70;i++){ const a=i*2.399; ball(sc,Math.cos(a)*(20+(i%7)*6),4+((i*13)%17)*1.6,-60-((i*7)%9)*3,.1+(i%3)*.05,mulc([1,1,1],tw(i,t)),'glow'); } ball(sc,-20,14,-78,7,[.45,.5,.95],'gloss'); sc.part('o',-20,14,-78,12,12,12,[.9,.8,.6],[.9,.8,.6],'soft',1.15,0,.3); ball(sc,22,8,-70,3,[.95,.55,.4],'gloss'); }
     return sc.parts; }
   function run(R){ if(!ok&&!init()) return null; NIGHT=Math.max(0,Math.min(1,R.night||0)); DAYV=[.9*(1-.66*NIGHT),.9*(1-.6*NIGHT),.9*(1-.32*NIGHT)]; const vw=R.vw, vh=R.vh, t=R.t||0, w=(R.world==='cozy'||!R.world)?'garden':R.world, beat=R.beat||0;
@@ -1076,7 +1091,7 @@ const GLBT={"dog":[0.791,0.226,0.0,0.644,0.443,0.485,1.049,0.239,0.966,0.197,0.7
     prs.forEach(pr=>{ drawParts(pr.parts,{},[.35,.25,.15],{}); }); prs.forEach(pr=>{ if(pr.gm) glbDraw(pr.gm,pr.q.spec,pr.q.act,t,null,pr.gmat,vp,cv); });
     gl.disable(gl.SCISSOR_TEST); return {canvas:cvs,vw:vw,vh:vh,vp:vp}; }
   function dashScene(R,t){ const d=R.d, tr=d.tr||{}, ob=Object.assign({rA:'#c0c4cc',rB:'#6a707c',lA:'#b07a44',lB:'#6a4424',lC:'#e0b27a',bush:'#2f7a3a',berry:'#e8503a'},tr.ob||{});
-    const sc=Scene(), C=hex, px=(d.x+60)/100, aspect=R.vw/R.vh, WU=Math.max(5.6,Math.min(10,R.w/100*1.35)), HU=WU/aspect, cx=px+WU*.24;
+    const sc=Scene(), C=hex, px=(d.x+60)/100, aspect=R.vw/R.vh, WU=Math.max(8,Math.min(11,R.w/100*1.9)), HU=WU/aspect, cx=px+WU*.24;
     const gcol=C(tr.gr||'#5eb04a'), dcol=C(tr.dirt||'#8a6a3a'), h1=C(tr.h1||'#9ad88a'), h2=C(tr.h2||'#6cbc5c'), bush=C(ob.bush), day=tr.day!==0;
     const x0=cx-WU*1.1, x1=cx+WU*1.5; let segs=[[x0,x1]];
     (d.obs||[]).forEach(o=>{ if(o.type!=='pit') return; const a=o.x/100, b=(o.x+o.w)/100; if(b<x0||a>x1) return; const n=[]; segs.forEach(s=>{ if(b<=s[0]||a>=s[1]) n.push(s); else { if(a>s[0]) n.push([s[0],a]); if(b<s[1]) n.push([b,s[1]]); } }); segs=n; boxS(sc,(a+b)/2,-.62,1.6,(b-a)/2,.05,4.4,[1,.42,.12],'glow'); for(let i=0;i<5;i++) sc.part('t',a+(i+.5)*(b-a)/5,-.45,.3,.09,.22,.09,[.95,.95,1],[.95,.95,1],'metal',0,0,0); });
@@ -1108,7 +1123,7 @@ const GLBT={"dog":[0.791,0.226,0.0,0.644,0.443,0.485,1.049,0.239,0.966,0.197,0.7
     });
     // pet + effects
     const pets=[]; const p0=[px,d.h/100,0];
-    if(R.pet&&!(d.inv>0&&Math.floor(d.t*14)%2)) pets.push({spec:R.pet,x:p0[0],y:p0[1],z:0,face:1.5708,act:d.act==='jump'?'jump':'run',s:1.7,noShadow:true});
+    if(R.pet&&!(d.inv>0&&Math.floor(d.t*14)%2)) pets.push({spec:R.pet,x:p0[0],y:p0[1],z:0,face:1.5708,act:d.act==='jump'?'jump':'run',s:1.8,noShadow:true});
     const sr=Math.max(.15,.5*(1-Math.min(.55,d.h/260))); cyl(sc,px,.012,0,sr,.012,[0,0,0],'dark');
     if(d.shield>0) for(let i=0;i<9;i++){ const a=t*2+i/9*6.28; ball(sc,px+Math.cos(a)*.7,d.h/100+.45+Math.sin(a*1.3)*.1,Math.sin(a)*.5,.07,[.35,.75,1],'glow'); }
     if(d.star>0) for(let i=0;i<8;i++){ const a=-t*3+i/8*6.28; ball(sc,px+Math.cos(a)*.6,d.h/100+.45+Math.sin(a)*.45,.4,.07,[1,.85,.2],'glow'); }
@@ -1141,7 +1156,7 @@ const GLBT={"dog":[0.791,0.226,0.0,0.644,0.443,0.485,1.049,0.239,0.966,0.197,0.7
     const by=.62; boxS(sc,bx,by-.06,.62,.5,.2,.32,[.74,.48,.22],'wood'); for(let i=-2;i<=2;i++) boxS(sc,bx+i*.19,by-.06,.95,.025,.2,.025,[.5,.3,.12],'wood'); for(let j=0;j<3;j++) boxS(sc,bx,by-.14+j*.1,.95,.5,.02,.025,[.5,.3,.12],'wood'); boxS(sc,bx,by+.17,.62,.56,.045,.38,[.62,.4,.16],'wood');
     const pets=[]; if(R.pet) pets.push({spec:R.pet,x:bx,y:.35,z:-.4,face:0,act:f.catchT>0?'cheer':'idle',s:1.05});
     if(f.catchT>0) for(let i=0;i<7;i++){ const a=i/7*6.28+t*6, k=f.catchT*3; ball(sc,bx+Math.cos(a)*(.4+.5*(1-k)),by+.5+Math.sin(a)*.4*(1-k)+.2,.8,.05,[1,.9,.3],'glow'); }
-    const dist=HU*1.5, cam={sky:[1,.82,.5],yaw:0,pitch:.08,dist:dist,tx:0,ty:-HU*.5,tz:0};
+    const dist=HU*1.85, cam={sky:[1,.82,.5],yaw:0,pitch:.08,dist:dist,tx:0,ty:-HU*.55,tz:0};
     return {parts:sc.parts,pets:pets,cam:cam}; }
   function memScene(R,t){ const m=R.m, sc=Scene(), asp=R.vw/R.vh, cols=m.cols, rows=Math.ceil(m.n2/cols), CW=1.2, CD=1.4, bw=cols*CW, bd=rows*CD;
     const pos=i=>({x:((i%cols)-(cols-1)/2)*CW, z:(Math.floor(i/cols)-(rows-1)/2)*CD});
@@ -1235,7 +1250,7 @@ const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 // ---------- storage ----------
 const store = {
   get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
-  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} try{ if(k.indexOf('tr2_')===0) cloudDirty(k); }catch(e){} }
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} try{ if(k.indexOf('tr2_')===0) cloudDirty(k); accDirty(k); }catch(e){} }
 };
 let sound = store.get('tr2_sound', true);
 let vib = store.get('tr2_vib', true);
@@ -3444,7 +3459,7 @@ function goldFx(g){
   const on=g.goldT>0, a=on?(.5+.2*Math.sin(tt*5)):(Math.sin(tt*16)>0?.4:.15), id=g.zId||'gold';
   const rg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.1,W/2,H/2,Math.max(W,H)*.75);
   rg.addColorStop(0,'rgba('+z.c1+','+(a*.14).toFixed(3)+')'); rg.addColorStop(1,'rgba('+z.c1+','+(a*.6).toFixed(3)+')');
-  if(on){ ctx.save(); ctx.globalCompositeOperation='color'; ctx.fillStyle=id==='rainbow'?'hsla('+Math.floor(tt*90%360)+',90%,60%,.55)':(id==='gold'?'rgba(255,200,50,.6)':'rgba('+z.c1+',.42)'); ctx.fillRect(0,0,W,H); if(id==='gold'){ ctx.globalCompositeOperation='lighter'; ctx.fillStyle='rgba(120,80,0,.28)'; ctx.fillRect(0,0,W,H); } ctx.restore(); }
+  if(on){ ctx.save(); ctx.globalCompositeOperation=RUN3D.on?'source-over':'color'; if(RUN3D.on) ctx.globalAlpha=.4; ctx.fillStyle=id==='rainbow'?'hsla('+Math.floor(tt*90%360)+',90%,60%,.55)':(id==='gold'?'rgba(255,200,50,.6)':'rgba('+z.c1+',.42)'); ctx.fillRect(0,0,W,H); if(id==='gold'){ ctx.globalCompositeOperation='lighter'; ctx.fillStyle='rgba(120,80,0,.28)'; ctx.fillRect(0,0,W,H); } ctx.restore(); }
   ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
   ctx.save(); ctx.globalCompositeOperation='lighter'; const sx=((tt*.45)%1.6-.3)*W; const sg=ctx.createLinearGradient(sx-W*.25,0,sx+W*.25,H*.4); sg.addColorStop(0,'rgba('+z.c2+',0)'); sg.addColorStop(.5,'rgba('+z.c2+','+(a*.35).toFixed(3)+')'); sg.addColorStop(1,'rgba('+z.c2+',0)'); ctx.fillStyle=sg; ctx.fillRect(0,0,W,H); ctx.restore();
   ctx.strokeStyle='rgba('+z.c1+','+Math.min(1,a*1.6).toFixed(3)+')'; ctx.lineWidth=7; ctx.strokeRect(3,3,W-6,H-6);
@@ -3607,7 +3622,7 @@ function draw(dt){
 
   try{ pfxDraw(ctx,g); }catch(e){}
   if(g.flash>0){ ctx.globalAlpha=g.flash*.3; ctx.fillStyle=g.flashCol; ctx.fillRect(0,0,W,H); ctx.globalAlpha=1; }
-  if(gv>0.02){ ctx.setTransform(DPR,0,0,DPR,0,0); ctx.save(); ctx.globalCompositeOperation='saturation'; ctx.globalAlpha=Math.min(1,gv); ctx.fillStyle='#808080'; ctx.fillRect(0,0,W,H); ctx.restore(); }
+  if(gv>0.02){ ctx.setTransform(DPR,0,0,DPR,0,0); if(RUN3D.on){ const fl='grayscale('+Math.min(1,gv).toFixed(2)+')'; if(cv.style.filter!==fl) cv.style.filter=fl; const b3=$('bg3'); if(b3&&b3.style.filter!==fl) b3.style.filter=fl; } else { ctx.save(); ctx.globalCompositeOperation='saturation'; ctx.globalAlpha=Math.min(1,gv); ctx.fillStyle='#808080'; ctx.fillRect(0,0,W,H); ctx.restore(); } } else if(RUN3D.on){ if(cv.style.filter){ cv.style.filter=''; } const b3=$('bg3'); if(b3&&b3.style.filter) b3.style.filter=''; }
   if(perfLow<2) glitchFx(g,glitching,sev,zone);
   redFx(g);
   if(g.mode!=='kids' && state==='play') bopCameo(dt);
@@ -3796,7 +3811,7 @@ const PETDEF=[
 ];
 const TIERS={1:[8000,.03,'Common'],2:[16000,.05,'Uncommon'],3:[32000,.08,'Rare'],4:[50000,.12,'Epic'],5:[100000,.2,'Legendary']};
 const PSP={}; PETDEF.forEach(d=>{ const T=TIERS[d[2]]; PSP[d[0]]={n:d[1],tier:d[2],tname:T[2],price:T[0],bonus:T[1],c3:d[5]||'',m:d[6],mane:d[7]||null,pal:[['Natural',d[3],d[4]],['Soft',hsAdj(d[3],0,.14),hsAdj(d[4],0,.06)],['Deep',hsAdj(d[3],0,-.14),hsAdj(d[4],0,-.08)],['Twilight',hsAdj(d[3],70,0),hsAdj(d[4],70,0)]]}; });
-const STARTERS=['dog','cat','rabbit','bear','panda','fox','pig','duck'], STAGES=['Baby','Kid','Adult','Star'], STX=[0,500,2500,7500];
+const STARTERS=['dog','cat','rabbit','bear','panda','fox','pig','duck'], STAGES=['Baby','Kid','Adult','Star'], STX=[0,1600,5000,10000], GROW_DAY=800;
 const STYLES=['Solid','Patched','Socks'];
 const OUTF=[['scarf','Scarf',1,1500],['collar','Gold collar',1,1200],['bow','Bow tie',1,1200],['cap','Cap',2,4000],['glasses','Glasses',2,5000],['headset','Headset',2,6500],['crown','Crown',3,20000]];
 const FOODS=[['kibble','Kibble',60,10,25,0,'Restores hunger. +10 growth.'],['treat','Treat',150,30,40,10,'Restores hunger and mood. +30 growth.'],['gourmet','Gourmet meal',400,90,60,20,'Big meal. +90 growth.']];
@@ -3808,7 +3823,9 @@ function invSave(){ store.set('tr2_inv',INV); }
 function petsSave(){ store.set('tr2_pets',PETS); store.set('tr2_petact',PACT); }
 function newPet(sp,pi,name,free){ return {id:'p'+Date.now().toString(36)+Math.floor(Math.random()*99),sp:sp,pi:pi||0,name:(name||PSP[sp].n).slice(0,12),style:0,xp:0,acc:[],hun:80,hap:80,ene:90,ts:Date.now(),sleep:false,free:!!free}; }
 (function migrate(){ try{ if(!PETS.length&&BOP&&BOP.hatched){ const p=newPet('bear',0,BOP.name||'Bop',true); p.xp=Math.min(300,BOP.xp||0); PETS.push(p); PACT=p.id; petsSave(); } }catch(e){} })();
-function petActive(){ return PETS.find(p=>p.id===PACT)||PETS[0]||null; }
+function isAway(p){ return !!p&&(p.away||0)>Date.now(); }
+function petHome(){ return PETS.filter(p=>!isAway(p)); }
+function petActive(){ return PETS.find(p=>p.id===PACT&&!isAway(p))||PETS.find(p=>!isAway(p))||PETS[0]||null; }
 function petStage(p){ let s=0; for(let i=0;i<4;i++) if(p.xp>=STX[i]) s=i; return s; }
 function specOf(sp,pi,hue,stage,style,acc){ const d=PSP[sp], pal=d.pal[(pi||0)%4], h=hue||0; const c1=h?hsAdj(pal[1],h,0):pal[1], c2=h?hsAdj(pal[2],h,0):pal[2]; return {sp:sp,pi:(pi||0)%4,hue:h,col1:c1,col2:c2,col3:d.c3||shadeHex(c1,.5),m:d.m,mane:d.mane,stage:stage===undefined?2:stage,style:style||0,acc:acc||[]}; }
 function petGrow(p){ const s=petStage(p); return s>=3?3:s+Math.max(0,Math.min(1,(p.xp-STX[s])/(STX[s+1]-STX[s]))); }
@@ -3831,10 +3848,11 @@ let petHopT=0; function petHop(perfect){ petHopT=Math.max(petHopT,perfect?1.4:.8
 function petGain(g){
   const p=petActive(); if(!p) return {gain:0,evolved:null,egg:true};
   try{ bondAdd(p,2); }catch(e){} petTick(p); let gain=3+Math.floor(g.score/12); if(p.hun<20) gain=Math.max(1,Math.ceil(gain/2));
-  const s0=petStage(p); p.xp+=gain; p.hap=cl(p.hap+2,0,100); p.hun=cl(p.hun-2,0,100); p.ene=cl(p.ene-1,0,100); const s1=petStage(p); petsSave();
+  gain=growCap(p,gain); const s0=petStage(p); p.xp+=gain; p.hap=cl(p.hap+2,0,100); p.hun=cl(p.hun-2,0,100); p.ene=cl(p.ene-1,0,100); const s1=petStage(p); petsSave();
   return {gain:gain,evolved:s1>s0?STAGES[s1]:null,egg:false};
 }
-function petXpAdd(p,n){ const s0=petStage(p); p.xp+=n; const s1=petStage(p); petsSave(); return s1>s0?STAGES[s1]:null; }
+function growCap(p,n){ const k=todayKey(); if(!p.gd||p.gd.d!==k) p.gd={d:k,n:0}; const ok=Math.max(0,Math.min(n,GROW_DAY-p.gd.n)); p.gd.n+=ok; return ok; }
+function petXpAdd(p,n){ const s0=petStage(p); n=growCap(p,n); p.xp+=n; const s1=petStage(p); petsSave(); return s1>s0?STAGES[s1]:null; }
 // --- rendering helpers ---
 function flatPet(c,w,h,spec){ const cx=w/2, cy=h*.6; c.save(); const g=c.createRadialGradient(cx-w*.08,cy-h*.1,5,cx,cy,w*.4); g.addColorStop(0,spec.col2); g.addColorStop(1,spec.col1); c.fillStyle=g; c.beginPath(); c.ellipse(cx,cy+h*.06,w*.27,h*.2,0,0,7); c.fill(); c.beginPath(); c.arc(cx+w*.15,cy-h*.14,w*.13,0,7); c.fill(); c.fillStyle='#111'; c.beginPath(); c.arc(cx+w*.19,cy-h*.16,w*.016,0,7); c.fill(); c.restore(); }
 const PCACHE={};
@@ -3974,7 +3992,7 @@ function petRender(msg){
   if(!p){ renderCreate(); return; }
   PETS.forEach(q=>petTick(q)); const s=petStage(p), nx=stageNext(p);
   $('petName').textContent=p.name; $('petStageTxt').textContent=STAGES[s].toUpperCase()+' · '+PSP[p.sp].n.toUpperCase()+' · '+PSP[p.sp].pal[p.pi%4][0].toUpperCase()+' · '+spType(p).n.toUpperCase();
-  $('petXpFill').style.width=(nx?Math.round((p.xp-STX[s])/(nx-STX[s])*100):100)+'%'; $('petXpTxt').textContent=nx?(p.xp+' / '+nx+' growth to '+STAGES[s+1]):(p.xp+' growth · fully grown');
+  $('petXpFill').style.width=(nx?Math.round((p.xp-STX[s])/(nx-STX[s])*100):100)+'%'; $('petXpTxt').textContent=(nx?(p.xp+' / '+nx+' growth to '+STAGES[s+1]):(p.xp+' growth · fully grown'))+' · today '+(p.gd&&p.gd.d===todayKey()?p.gd.n:0)+'/'+GROW_DAY;
   $('petMeters').innerHTML=meter('Hunger',p.hun)+meter('Mood',p.hap)+meter('Energy',p.ene);
   $('petMsg').textContent=msg||petAway||(p.sleep?p.name+' is sleeping.':(p.hun<20?p.name+' is hungry.':''));
   document.querySelectorAll('#petTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===petTab));
@@ -4002,8 +4020,8 @@ function petRender(msg){
     const h6=document.createElement('p'); h6.className='fine'; h6.textContent='All your pets'; T.appendChild(h6);
     PETS.forEach(q=>{ const a2=abilOf(q); const d=document.createElement('div'); d.className='soon'; d.innerHTML='<span><b>'+q.name+'</b> \u00B7 '+(a2?a2.n:'')+'<br><small style="color:#98a0ae">'+(a2?a2.d:'')+'</small></span><em>LV '+(a2?a2.lvl:0)+'</em>'; T.appendChild(d); });
   } else if(petTab==='home'){
-    homeData(); const cz=cozy(); const n2=document.createElement('p'); n2.className='fine'; n2.style.maxWidth='320px'; n2.textContent='Your pets live in a real 3D world, and it is also the background of this screen. Buy furniture and place it, then switch to Play mode: tap furniture and a pet goes to use it, tap the floor to call a pet. Buy extra Land to unlock a Treasure Dig patch (new treasure every day), a Dance Stage and a Carousel. Items placed: '+homePlaced()+' ('+(cz?'+'+cz+' bond bonus':'3 placed = +1 bond, 6 = +2')+'). Home level '+homeLevel()+' makes treasure worth more. Switch to Walk mode to steer one pet yourself with the joystick. Open the Build tab in your Home to buy buildings. Every world has its own set (Cozy Room: kitchen, bedroom, school, hospital and more. Garden: orchard, greenhouse, barn. Beach: ice cream stand, surf shack, lifeguard tower. Space: lab, rocket pad, observatory) and its own land. Each world also has a huge wild area (forest, garden, jungle or crystal fields) where pets roam and hunt treasure. Pets walk there on their own, each one gives a daily treasure and 1 more pet slot, up to 10 pets. Each world has its own buildings. Your pet gets a personality from how you play and makes a new wish every day. Finish the wish to keep your streak. Share its card with friends. The 3D Backdrop button on the Rush Run screen turns the live 3D track on or off.'; T.appendChild(n2);
-    btn(row(),'Open 3D Home',()=>openHome()); btn(row(),'Share my pet',()=>spCardShare()); { const fr=spFriends(); const hp=document.createElement('p'); hp.className='fine'; hp.textContent=fr.length?'Your pals (they visit your 3D Home and play with your pets):':'No pals yet. Tap Invite a pal and send the link. When they accept, their pet visits your home.'; T.appendChild(hp); fr.forEach(q=>{ const d=document.createElement('div'); d.className='soon'; const sp=document.createElement('span'); sp.textContent=q.n+' the '+PSP[q.s].n+(q.o?' ('+q.o+')':'')+' · '+(q.t||''); const b=document.createElement('button'); b.className='secondary'; b.textContent='Remove'; b.onclick=()=>{ store.set('tr_friends',spFriends().filter(z=>z.id!==q.id)); petRender(); }; d.appendChild(sp); d.appendChild(b); T.appendChild(d); }); }
+    homeData(); const cz=cozy(); const n2=document.createElement('p'); n2.className='fine'; n2.style.maxWidth='320px'; n2.textContent='Your pets live in a real 3D world, and it is also the background of this screen. Buy furniture and place it, then switch to Play mode: tap furniture and a pet goes to use it, tap the floor to call a pet. Buy extra Land to unlock a Treasure Dig patch (new treasure every day), a Dance Stage and a Carousel. Items placed: '+homePlaced()+' ('+(cz?'+'+cz+' bond bonus':'3 placed = +1 bond, 6 = +2')+'). Home level '+homeLevel()+' makes treasure worth more. Switch to Walk mode to steer one pet yourself with the joystick. Open the Build tab in your Home to buy buildings. Every world has its own set (Cozy Room: kitchen, bedroom, school, hospital and more. Garden: orchard, greenhouse, barn. Beach: ice cream stand, surf shack, lifeguard tower. Space: lab, rocket pad, observatory) and its own land. Each world also has a huge wild area (forest, garden, jungle or crystal fields) where pets roam and hunt treasure. Pets walk there on their own, each one gives a daily treasure and 1 more pet slot, up to 10 pets. Each world has its own buildings. Your pet gets a personality from how you play and makes a new wish every day. Finish the wish to keep your streak. Share its card with friends. The 3D Backdrop button on the Rush Run screen turns the live 3D track on or off. Growth is limited to 800 per pet per day, so growing up takes weeks. Buy more run worlds (beach, snow, candy, space, moonlit) in Shop > Run worlds. Visiting: send a pet to a friend for up to 24 hours (it leaves your home while away), call it back any time, or send a visiting pet home.'; T.appendChild(n2);
+    btn(row(),'Open 3D Home',()=>openHome()); btn(row(),'Share my pet',()=>spCardShare()); try{ spFriendsUI(T,btn,row); }catch(e){}
   } else if(petTab==='pets'){
     PETS.forEach(q=>{ const d=document.createElement('div'); d.className='item'; const im=document.createElement('img'); im.src=thumb(q.sp,q.pi,petStage(q)); d.appendChild(im); const it=document.createElement('div'); it.className='it'; it.innerHTML='<div class="nm">'+q.name+'</div><div class="ds">'+PSP[q.sp].n+' · '+STAGES[petStage(q)]+(q.free?' · starter':' · +'+Math.round(PSP[q.sp].bonus*100)+'% coins')+'</div>'; d.appendChild(it); const b=document.createElement('button'); b.textContent=q.id===p.id?'Active':'Choose'; b.disabled=q.id===p.id; b.onclick=()=>{ PACT=q.id; petsSave(); petRender(); }; d.appendChild(b); T.appendChild(d); });
     btn(row(),'Get more pets in the Shop',()=>openShop('pets'));
@@ -4026,7 +4044,7 @@ function openPet(){ go('petScreen'); let m=''; try{ const pp=petActive(); if(pp)
 $('petBack').onclick=()=>go('menu');
 // --- Shop ---
 let shopTab='food';
-const SHOPTABS=[['food','Food'],['acc','Outfits'],['pets','Pets'],['ho','Power-ups']];
+const SHOPTABS=[['food','Food'],['acc','Outfits'],['pets','Pets'],['run','Run worlds'],['ho','Power-ups']];
 function openShop(t){ shopTab=t||shopTab; go('shopScreen'); renderShop(''); }
 function spend(n){ if(coins<n) return false; coins-=n; saveProg(); return true; }
 function renderShop(msg){
@@ -4037,6 +4055,7 @@ function renderShop(msg){
   if(shopTab==='food') FOODS.forEach(f=>item('',f[1]+'  (you have '+INV.food[f[0]]+')',f[6],'Buy '+f[2],()=>{ if(!spend(f[2])) return renderShop('Not enough coins.'); INV.food[f[0]]++; invSave(); renderShop(f[1]+' added.'); },coins<f[2]));
   if(shopTab==='acc') OUTF.forEach(a=>{ const own=INV.acc.indexOf(a[0])>=0, okS=p&&petStage(p)>=a[2]; item('',a[1],'Needs growth stage '+STAGES[a[2]]+'.',own?'Owned':'Buy '+a[3],()=>{ if(!okS) return renderShop('Your pet must reach '+STAGES[a[2]]+' first.'); if(!spend(a[3])) return renderShop('Not enough coins.'); INV.acc.push(a[0]); invSave(); renderShop(a[1]+' bought. Wear it in My Pet, Style.'); },own||coins<a[3]); });
   if(shopTab==='bg') BGS.filter(b=>b[2]>0).forEach(b=>{ const own=INV.bgs.indexOf(b[0])>=0; const c=document.createElement('canvas'); c.width=128; c.height=128; drawBg(c.getContext('2d'),128,128,b[0],2); item(c.toDataURL(),b[1],'Backdrop for your pet.',own?'Owned':'Buy '+b[2],()=>{ if(!spend(b[2])) return renderShop('Not enough coins.'); INV.bgs.push(b[0]); INV.bg=b[0]; invSave(); renderShop(b[1]+' bought and applied.'); },own||coins<b[2]); });
+  if(shopTab==='run'){ INV.rbg=INV.rbg||[]; const cur=rbgSel(); RBG.forEach(b=>{ const own=b[2]===0||INV.rbg.indexOf(b[0])>=0, on=cur[0]===b[0]; item(rbgThumb(b),b[1],'3D world behind your runs.',on?'In use':(own?'Use':'Buy '+b[2]),()=>{ if(on) return; if(!own){ if(!spend(b[2])) return renderShop('Not enough coins.'); INV.rbg.push(b[0]); } INV.rsel=b[0]; invSave(); renderShop(b[1]+' is now your run world.'); },on); }); }
   if(shopTab==='pets'){ Object.keys(PSP).sort((a,b)=>PSP[a].price-PSP[b].price).forEach(k=>{ const s=PSP[k], own=PETS.some(q=>q.sp===k); item(thumb(k,0,2),s.n+'  ('+s.tname+')','Power: '+AB[PAB[k]].n+' ('+AB[PAB[k]].d(AB[PAB[k]].v[s.tier-1])+') Earns +'+Math.round(s.bonus*100)+'% coins from every run while you own it (total pet bonus is capped at +50%).',own?'Owned':'Buy '+s.price,()=>{ if(!spend(s.price)) return renderShop('Not enough coins.'); const q=newPet(k,0,s.n,false); PETS.push(q); if(!PACT) PACT=q.id; petsSave(); renderShop(s.n+' adopted. Find it in My Pet.'); },own||coins<s.price); }); [['Axolotl','Coming soon'],['Bat','Coming soon'],['Fire Fox','Coming soon']].forEach(x=>item('',x[0],'In development.',x[1],()=>{},true)); }
   if(shopTab==='ho') POWER.forEach(o=>{ const k=o[0], nm=o[2], ds=o[3], cost=o[4]; let have='', own=false;
     if(k==='sm5') have=INV.sm.e5; else if(k==='sm10') have=INV.sm.e10; else if(k==='lv20') have=INV.sm.l20+' runs'; else if(k==='lv40') have=INV.sm.l40+' runs'; else if(k==='pack') have=INV.ho.charge; else have=INV.ho[k];
@@ -4726,7 +4745,7 @@ function homeData(){ INV.home=INV.home||{}; const H=INV.home; if(!H.own) H.own=[
 function homePlaced(){ return homeData().items.length; }
 function homeFreeSpot(id){ const H=homeData(); if(HWALL[id]){ for(let x=-2.4;x<=2.5;x+=.8){ if(!H.items.some(q=>HWALL[q.id]&&Math.abs(q.x-x)<1.1)) return [x,0]; } return [0,0]; } const d=HDEF[id]||[0,0]; const far=(q,m)=>!H.items.some(o=>!HWALL[o.id]&&Math.hypot(o.x-q[0],o.z-q[1])<m); if(far(d,1.3)) return d; for(let m=1.3;m>=.7;m-=.3){ for(let z=2.6;z>=-2.6;z-=.5) for(let x=-2.6;x<=2.6;x+=.5){ if(far([x,z],m)) return [x,z]; } } return d; }
 function homePlace(id){ const H=homeData(); if(H.items.some(q=>q.id===id)) return; const s=homeFreeSpot(id); H.items.push({id:id,x:s[0],z:s[1],r:0}); }
-function homeInitPets(){ const act=petActive(); const list=PETS.slice().sort((a,b)=>(b===act)-(a===act)).slice(0,homeCap()).concat(spGuests()); hPets=list.map((p,i)=>{ const o=hPets.find(q=>q.p===p); if(o){ o.p=p; return o; } return {p:p,x:-2+(i%5)*.9,z:1.0+Math.floor(i/5)*.7+(i%2)*.3,y:0,tx:0,tz:0,face:i,wait:Math.random()*2,act:'idle',cheerT:0,steps:null,si:0,kind:'',ride:null}; }); }
+function homeInitPets(){ const act=petActive(); const list=petHome().sort((a,b)=>(b===act)-(a===act)).slice(0,homeCap()).concat(spGuests()); hPets=list.map((p,i)=>{ const o=hPets.find(q=>q.p===p); if(o){ o.p=p; return o; } return {p:p,x:-2+(i%5)*.9,z:1.0+Math.floor(i/5)*.7+(i%2)*.3,y:0,tx:0,tz:0,face:i,wait:Math.random()*2,act:'idle',cheerT:0,steps:null,si:0,kind:'',ride:null}; }); }
 function openHome(){ if(!PETS.length||!PET3D.ok) return; homeData(); homeInitPets(); try{ PET3D.setSize(640); PET3D.preload(PETS.map(p=>p.sp)); }catch(e){} homeDigRefresh(); hSel=''; hMsg=''; go('homeScreen'); homeRender(); }
 function closeHomeNow(){}
 function homeItemName(id){ const q=HITEMS.find(x=>x[0]===id); return q?q[1]:id; }
@@ -4859,7 +4878,7 @@ function hTap(nx,ny){ const H=homeData(), hit=hPickAll(hVP,nx,ny);
 // ---------- rendering ----------
 let pCam={x:0,z:1}, hLastP=0, pVP=null, hSimT=-1;
 function homeFxList(t){ const H=homeData(), L=[]; H.dig.spots.forEach(s=>L.push({k:'mound',x:s.x,z:s.z})); hFx=hFx.filter(f=>t-f.b<f.life); hFx.forEach(f=>L.push({k:f.k,x:f.x,y:f.y||0,z:f.z,a:(t-f.b)/f.life,col:f.col})); return L; }
-function homeSimTick(t,dt){ if(hSimT===t) return; hSimT=t; if(!hPets.length||hPets.length!==Math.min(homeCap(),PETS.length)+spGuests().length||!hPets.some(q=>q.p===petActive())) homeInitPets(); homeDigRefresh.last||(homeDigRefresh.last=0); if(Date.now()-homeDigRefresh.last>60000){ homeDigRefresh.last=Date.now(); homeDigRefresh(); } homeStep(dt,t); }
+function homeSimTick(t,dt){ if(hSimT===t) return; hSimT=t; if(!hPets.length||hPets.length!==Math.min(homeCap(),petHome().length)+spGuests().length||!hPets.some(q=>q.p===petActive())) homeInitPets(); homeDigRefresh.last||(homeDigRefresh.last=0); if(Date.now()-homeDigRefresh.last>60000){ homeDigRefresh.last=Date.now(); homeDigRefresh(); } homeStep(dt,t); }
 function homePetsR(act){ return hPets.map(o=>({spec:petSpec(o.p),x:o.x,y:o.y||0,z:o.z,face:o.face,act:o.act,s:(act&&o.p===act)?1.7:1.3})); }
 function homeLoop(t,dt){ const now=performance.now(); if(now-hLast<30) return; const dd=Math.min(.06,(now-hLast)/1000); hLast=now; homeSimTick(t,dd); const H=homeData();
   const walk=hMode==='walk', wo=walk?hPets.find(q=>q.p===petActive()):null; if(wo){ const k=Math.min(1,dd*3); wCam.x+=(wo.x-wCam.x)*k; wCam.z+=(wo.z-wCam.z)*k; const nr=walkNear(); const b=$('walkAct'); const lab=nr?nr.lab:'Nothing near'; if(b.textContent!==lab){ b.textContent=lab; } b.disabled=!nr||!!wo.steps; }
@@ -4970,7 +4989,8 @@ function spSayShow(txt){ const el=$('spiritSay'); if(!el) return; const p=petAct
   try{ petDraw($('saycv').getContext('2d'),0,0,96,96,p,{t:2.05,act:'cheer',size:128}); }catch(e){} }
 // --- pet card (shareable picture) ---
 function spCardMake(p){ const W=1080,H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const c=cv.getContext('2d'), ty=spType(p), s=spStat(p), st=store.get('tr_wstreak',{n:0,last:''});
-  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#1a1450'); g.addColorStop(.6,'#2d1b6b'); g.addColorStop(1,ty.c); c.fillStyle=g; c.fillRect(0,0,W,H);
+  const TH=[['#1a1450','#2d1b6b'],['#0b3d4a','#127a78'],['#4a0f2e','#a02a62'],['#10351f','#2f8a4a'],['#4a2a08','#c26a14'],['#0d2a5c','#2a6fd6'],['#2a1a40','#7a3ac0'],['#3a1010','#c0392b']]; let hh=0; { const z=p.name+p.sp+(p.pi||0); for(let i=0;i<z.length;i++) hh=(hh*31+z.charCodeAt(i))>>>0; } const th=TH[(hh+petStage(p))%TH.length], FR=['#9be8a8','#8fc6ff','#d6a8ff','#ffd166'][petStage(p)];
+  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,th[0]); g.addColorStop(.6,th[1]); g.addColorStop(1,ty.c); c.fillStyle=g; c.fillRect(0,0,W,H); c.strokeStyle=FR; c.lineWidth=16; c.strokeRect(18,18,W-36,H-36); c.lineWidth=4; c.strokeStyle='rgba(255,255,255,.5)'; c.strokeRect(40,40,W-80,H-80);
   c.globalAlpha=.12; c.fillStyle='#fff'; for(let i=0;i<14;i++){ c.beginPath(); c.arc((i*211)%W,(i*389)%H,30+(i%4)*22,0,7); c.fill(); } c.globalAlpha=1;
   c.textAlign='center'; c.fillStyle='#fff'; c.font='900 70px sans-serif'; c.fillText('TAP RUSH',W/2,110);
   const rg=c.createRadialGradient(W/2,640,40,W/2,640,420); rg.addColorStop(0,'rgba(255,255,255,.35)'); rg.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=rg; c.fillRect(0,200,W,900);
@@ -4988,19 +5008,20 @@ function spCardOverlay(url,text){ let o=$('spCardOv'); if(o) o.remove(); o=docum
 function spEnc(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'_').replace(/\//g,'.').replace(/=+$/,''); }
 function spDec(s){ try{ s=s.replace(/_/g,'+').replace(/\./g,'/'); while(s.length%4) s+='='; return JSON.parse(decodeURIComponent(escape(atob(s)))); }catch(e){ return null; } }
 function spClean(n){ return String(n||'').replace(/[^A-Za-z0-9 ]/g,'').slice(0,12).trim(); }
-function spSnap(p){ return {n:p.name,s:p.sp,i:p.pi||0,h:p.hue||0,x:p.xp||0,y:p.style||0,a:(p.acc||[]).slice(0,4),t:spType(p).n,o:spClean(store.get('tr_myname',''))}; }
+function spSnap(p,v){ return {v:v||0,n:p.name,s:p.sp,i:p.pi||0,h:p.hue||0,x:p.xp||0,y:p.style||0,a:(p.acc||[]).slice(0,4),t:spType(p).n,o:spClean(store.get('tr_myname',''))}; }
 function spFriends(){ const f=store.get('tr_friends',[]); return Array.isArray(f)?f:[]; }
 const SPG={};
-function spGuests(){ const f=spFriends().slice(0,2), out=[]; f.forEach(q=>{ if(!PSP[q.s]) return; let g=SPG[q.id]; if(!g){ g=SPG[q.id]={id:q.id,sp:q.s,pi:q.i,hue:q.h,xp:q.x,style:q.y,acc:q.a||[],name:q.n,owner:q.o,hun:80,hap:80,ene:90,sleep:false,friend:1,bond:0}; } out.push(g); }); return out; }
+function spGuests(){ const now=Date.now(), f=spFriends().filter(q=>(q.u||0)>now).slice(0,3), out=[]; f.forEach(q=>{ if(!PSP[q.s]) return; let g=SPG[q.id]; if(!g){ g=SPG[q.id]={id:q.id,sp:q.s,pi:q.i,hue:q.h,xp:q.x,style:q.y,acc:q.a||[],name:q.n,owner:q.o,hun:80,hap:80,ene:90,sleep:false,friend:1,bond:0}; } out.push(g); }); return out; }
 function spPlaydate(g){ const k='tr_pd_'+g.id, d=store.get(k,''); if(d===todayKey()) return; store.set(k,todayKey()); const p=petActive(); if(p){ bondAdd(p,2); } homeRender(g.name+' and your pets are playing together! +2 bond.'); }
 function spBase(){ let b=''; try{ b=gameBase(); }catch(e){} if(b) return b; let l=(store.get('tr2_gamelink','')||'').trim(); if(!l&&!store.get('tr_askedlink',0)){ store.set('tr_askedlink',1); l=(prompt('Paste your game website link (the Netlify address) so friends can open it from your message:','https://')||'').trim(); if(l&&l!=='https://'){ if(!/^https?:\/\//i.test(l)) l='https://'+l; store.set('tr2_gamelink',l); } else l=''; } return l; }
 function spLink(p,withRun){ let base=spBase(); if(!base) return ''; let h='#f='+spEnc(spSnap(p)); try{ if(withRun&&G&&G.score) h='#c='+G.seed.toString(36)+'.'+G.score+'.'+durCode(G.dur)+'&f='+spEnc(spSnap(p)); }catch(e){} return base+h; }
-function spAddFriend(d){ const f=spFriends(), n=spClean(d.n); if(!n||!PSP[d.s]) return false; const id='f'+spHash(n+d.s+(d.o||'')).toString(36); if(f.some(q=>q.id===id)) return 'dup'; f.unshift({id:id,n:n,s:d.s,i:(d.i|0)%4,h:+d.h||0,x:Math.max(0,+d.x||0),y:(d.y|0)%3,a:Array.isArray(d.a)?d.a.filter(z=>typeof z==='string').slice(0,4):[],t:String(d.t||'').slice(0,14),o:spClean(d.o)}); store.set('tr_friends',f.slice(0,6)); return true; }
-function spFriendPrompt(d){ const n=spClean(d.n); if(!n||!PSP[d.s]) return; const ex=spFriends().some(q=>q.n===n&&q.s===d.s); if(ex) return; if(document.getElementById('spFr')) return;
+function spAddFriend(d){ const f=spFriends(), n=spClean(d.n); if(!n||!PSP[d.s]) return false; const id='f'+spHash(n+d.s+(d.o||'')).toString(36); { const ex=f.find(q=>q.id===id); if(ex){ if(d.v){ ex.u=Date.now()+Math.min(72,+d.v||24)*36e5; ex.x=Math.max(0,+d.x||ex.x); store.set('tr_friends',f); delete SPG[id]; return 'visit'; } return 'dup'; } } f.unshift({id:id,n:n,s:d.s,i:(d.i|0)%4,h:+d.h||0,x:Math.max(0,+d.x||0),y:(d.y|0)%3,a:Array.isArray(d.a)?d.a.filter(z=>typeof z==='string').slice(0,4):[],t:String(d.t||'').slice(0,14),o:spClean(d.o),u:d.v?Date.now()+Math.min(72,+d.v||24)*36e5:0}); store.set('tr_friends',f.slice(0,6)); return true; }
+function spFriendPrompt(d){ const n=spClean(d.n); if(!n||!PSP[d.s]) return; const ex=spFriends().some(q=>q.n===n&&q.s===d.s)&&!d.v; if(ex) return; if(document.getElementById('spFr')) return;
   const o=document.createElement('div'); o.id='spFr'; o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,8,30,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;color:#fff';
-  const c=document.createElement('canvas'); c.width=c.height=160; c.style.cssText='width:150px;height:150px'; const t=document.createElement('div'); t.style.cssText='font-size:22px;font-weight:900'; t.textContent=n+' the '+PSP[d.s].n+' wants to be pals!';
-  const sub=document.createElement('p'); sub.className='fine'; sub.style.maxWidth='300px'; sub.textContent=(d.o?d.o+'\'s pet':'A friend\'s pet')+' is a '+(d.t||'Curious')+'. If you say yes, '+n+' will visit your 3D Home and play with your pets. Your bond grows when they play together.';
+  const c=document.createElement('canvas'); c.width=c.height=160; c.style.cssText='width:150px;height:150px'; const t=document.createElement('div'); t.style.cssText='font-size:22px;font-weight:900'; t.textContent=d.v?(n+' the '+PSP[d.s].n+' wants to visit you!'):(n+' the '+PSP[d.s].n+' wants to be pals!');
+  const sub=document.createElement('p'); sub.className='fine'; sub.style.maxWidth='300px'; sub.textContent=(d.o?d.o+'\'s pet':'A friend\'s pet')+' is a '+(d.t||'Curious')+'. '+(d.v?('If you say yes, '+n+' stays in your 3D Home for '+Math.min(72,+d.v||24)+' hours, then goes back to its owner. You can send it home earlier from My Pet > Friends.'):'If you say yes, you are pals. Then you can send your pets to visit each other for a day.')+' Playing in an installed app or a different browser? Your friends and pets are saved separately in each one. Tap Copy link and paste it in your main game: My Pet > Friends > Add pal from link.';
   const row=document.createElement('div'); row.style.cssText='display:flex;gap:8px'; const y=document.createElement('button'); y.className='primary'; y.textContent='Be pals'; const no=document.createElement('button'); no.className='secondary'; no.textContent='Not now'; row.appendChild(y); row.appendChild(no);
+  const cp=document.createElement('button'); cp.className='secondary'; cp.textContent='Copy link'; cp.onclick=()=>{ try{ navigator.clipboard.writeText(location.href); cp.textContent='Copied'; }catch(e){ cp.textContent='Copy it from the address bar'; } }; row.appendChild(cp);
   o.appendChild(c); o.appendChild(t); o.appendChild(sub); o.appendChild(row); document.body.appendChild(o);
   try{ petDraw(c.getContext('2d'),0,0,160,160,Object.assign({id:'x',sp:d.s,pi:(d.i|0)%4,hue:+d.h||0,xp:+d.x||0,style:(d.y|0)%3,acc:[],name:n,hun:80,hap:80,ene:90,sleep:false}),{t:2.05,act:'cheer',size:192}); }catch(e){}
   no.onclick=()=>o.remove();
@@ -5027,8 +5048,76 @@ $('spCardBtn').onclick=spCardShare;
 
 function spInviteShare(){ spCardShare(); }
 
+// ---- visits: send a pet away for a while, call it back, friends list (v0.16) ----
+function spVisitLink(p,h){ let base=spBase(); if(!base) return ''; return base+'#f='+spEnc(spSnap(p,h)); }
+function spSendVisit(){ const p=petActive(); if(!p) return; const msg=$('spFrMsg'); if(petHome().length<2){ if(msg) msg.textContent='Keep at least one pet at home. Adopt a second pet first.'; return; }
+  if(!store.get('tr_myname','')){ store.set('tr_myname',spClean(prompt('Your name for friends to see (optional):','')||'')); }
+  const link=spVisitLink(p,24); if(!link){ if(msg) msg.textContent='Add your game link first (tap Share my pet once).'; return; }
+  p.away=Date.now()+24*36e5; if(PACT===p.id){ const o=petHome()[0]; if(o) PACT=o.id; } petsSave();
+  const text=p.name+' is coming to visit you in TAP RUSH for 24 hours! Open this to let '+p.name+' in: '+link;
+  try{ navigator.clipboard.writeText(link).catch(()=>{}); }catch(e){}
+  if(navigator.share) navigator.share({text:text,title:'TAP RUSH',url:link}).catch(()=>{}); else spCardOverlay('',text);
+  try{ petRender(); }catch(e){} }
+function spCallBack(p){ p.away=0; petsSave(); const text='Please send '+p.name+' home in TAP RUSH (My Pet > Friends > Send home). Thank you!'; if(navigator.share) navigator.share({text:text,title:'TAP RUSH'}).catch(()=>{}); try{ navigator.clipboard.writeText(text).catch(()=>{}); }catch(e){} try{ petRender(); }catch(e){} }
+function spSendHome(id){ const f=spFriends(); const q=f.find(z=>z.id===id); if(q){ q.u=0; store.set('tr_friends',f); delete SPG[id]; } try{ petRender(); }catch(e){} }
+function spFriendsUI(T,btn,row){ const fr=spFriends(), now=Date.now(); const h=document.createElement('p'); h.className='fine'; h.style.fontWeight='800'; h.textContent='Friends'; T.appendChild(h);
+  const hp=document.createElement('p'); hp.className='fine'; hp.textContent=fr.length?'Pals can visit each other. A visiting pet stays up to 24 hours, then goes home. It leaves its owner\'s home while it is away.':'No friends yet. Tap Share my pet and send it. When they accept, you are pals.'; T.appendChild(hp);
+  const r=row(); btn(r,'Send my pet to visit',()=>spSendVisit()); btn(r,'Add pal from link',()=>{ const t=prompt('Paste the friend link here:',''); if(!t) return; const m=String(t).match(/f=([A-Za-z0-9_.]+)/); const d=m&&spDec(m[1]); if(d) spFriendPrompt(d); else alert('That link does not look right.'); });
+  const msg=document.createElement('p'); msg.className='fine'; msg.id='spFrMsg'; T.appendChild(msg);
+  PETS.filter(isAway).forEach(p=>{ const d=document.createElement('div'); d.className='soon'; const sp=document.createElement('span'); const hrs=Math.ceil((p.away-now)/36e5); sp.textContent=p.name+' is visiting a friend ('+hrs+'h left)'; const b=document.createElement('button'); b.className='secondary'; b.textContent='Call back'; b.onclick=()=>spCallBack(p); d.appendChild(sp); d.appendChild(b); T.appendChild(d); });
+  fr.forEach(q=>{ const d=document.createElement('div'); d.className='soon'; const vis=(q.u||0)>now; const sp=document.createElement('span'); sp.textContent=q.n+' the '+PSP[q.s].n+(q.o?' ('+q.o+')':'')+' · '+(q.t||'')+(vis?' · visiting you ('+Math.ceil((q.u-now)/36e5)+'h left)':''); d.appendChild(sp);
+    if(vis){ const b2=document.createElement('button'); b2.className='secondary'; b2.textContent='Send home'; b2.onclick=()=>spSendHome(q.id); d.appendChild(b2); }
+    const b=document.createElement('button'); b.className='secondary'; b.textContent='Remove'; b.onclick=()=>{ store.set('tr_friends',spFriends().filter(z=>z.id!==q.id)); delete SPG[q.id]; petRender(); }; d.appendChild(b); T.appendChild(d); }); }
+
+// ================= ACCOUNTS + ONLINE SAVE (v0.17, Supabase) =================
+const SB_URL='https://gejiykeryedfcwrkwvra.supabase.co', SB_KEY='sb_publishable_oIWAWVh7ecffwyG0nSPNkw_NXrFM9jG';
+const ACC_SKIP={tr2_pid:1,tr2_cloud_t:1,tr2_gamelink:1,tr_sb:1,tr_run3d:1,tr2_calm:1,tr_asked:1,tr_askedlink:1,tr2_gamelink_ask:1};
+let accTimer=0, accApplying=false, accState='';
+function accSess(){ try{ return JSON.parse(localStorage.getItem('tr_sb')||'null'); }catch(e){ return null; } }
+function accSet(s){ try{ if(s) localStorage.setItem('tr_sb',JSON.stringify(s)); else localStorage.removeItem('tr_sb'); }catch(e){} }
+async function accFetch(path,opt,tok){ const ac=new AbortController(), to=setTimeout(()=>ac.abort(),12000); try{ opt=opt||{}; opt.signal=ac.signal; opt.headers=Object.assign({'apikey':SB_KEY,'Content-Type':'application/json'},opt.headers||{}); if(tok) opt.headers['Authorization']='Bearer '+tok; return await fetch(SB_URL+path,opt); } finally{ clearTimeout(to); } }
+function accUser(r){ const s={access:r.access_token,refresh:r.refresh_token,exp:Date.now()+((r.expires_in||3600)-60)*1000,email:(r.user&&r.user.email)||'',uid:(r.user&&r.user.id)||''}; return s; }
+async function accToken(){ let s=accSess(); if(!s) return null; if(Date.now()<s.exp) return s.access; try{ const r=await accFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.refresh})}); if(!r.ok){ if(r.status===400||r.status===401){ accSet(null); } return null; } const j=await r.json(); const n=accUser(j); if(!n.uid) n.uid=s.uid; if(!n.email) n.email=s.email; accSet(n); return n.access; }catch(e){ return null; } }
+function accCollect(){ const o={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&(k.indexOf('tr2_')===0||k.indexOf('tr_')===0)&&!ACC_SKIP[k]&&!NOSYNC[k]) o[k]=localStorage.getItem(k); } }catch(e){} return o; }
+function accApply(d){ accApplying=true; let n=0; Object.keys(d||{}).forEach(k=>{ if(/^tr2?_[a-z0-9_]+$/i.test(k)&&!ACC_SKIP[k]&&!NOSYNC[k]&&typeof d[k]==='string'&&d[k].length<400000){ try{ JSON.parse(d[k]); localStorage.setItem(k,d[k]); n++; }catch(e){} } }); accApplying=false; return n; }
+function accDirty(k){ if(accApplying||!accSess()||ACC_SKIP[k]||NOSYNC[k]) return; if(!(k.indexOf('tr2_')===0||k.indexOf('tr_')===0)) return; clearTimeout(accTimer); accTimer=setTimeout(accPush,4000); }
+async function accPush(){ clearTimeout(accTimer); accTimer=0; const s=accSess(); if(!s) return false; const tok=await accToken(); if(!tok){ accState='err'; accUi(); return false; }
+  try{ const body={user_id:s.uid,data:accCollect(),updated_at:new Date().toISOString()}; const r=await accFetch('/rest/v1/saves?on_conflict=user_id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)},tok); if(!r.ok) throw new Error('http'+r.status); accState='ok'; try{ localStorage.setItem('tr_sb_t',String(Date.now())); }catch(e){} accUi(); return true; }catch(e){ accState='err'; accUi(); return false; } }
+async function accPull(){ const tok=await accToken(); if(!tok) return undefined; try{ const r=await accFetch('/rest/v1/saves?select=data,updated_at',{method:'GET'},tok); if(!r.ok) throw new Error('http'); const j=await r.json(); return j.length?j[0].data:null; }catch(e){ return undefined; } }
+async function accSync(first){ const rem=await accPull(); if(rem===undefined){ accState='err'; accUi(); return; }
+  if(rem===null||!Object.keys(rem).length){ await accPush(); return; }
+  const lp=progressOf(accCollect()), rp=progressOf(rem);
+  if(rp>lp||lp===0){ if(lp===0||!first||confirm('Your online save is further along than this phone. Use the online save?')){ accApply(rem); accState='ok'; location.reload(); return; } }
+  else if(first&&rp<lp){ if(!confirm('This phone has more progress than your online save. OK = keep this phone\'s progress and upload it. Cancel = use the online save instead.')){ accApply(rem); location.reload(); return; } }
+  await accPush(); }
+function accUi(){ const el=$('acctInfo'); const s=accSess(); if(el) el.textContent=s?('Signed in as '+s.email+(accState==='err'?' - offline right now, will retry.':' - online save is on.')):'Not signed in. Progress is saved on this phone only.'; const b=$('acctBtn'); if(b) b.textContent=s?'Account (signed in)':'Sign in / Create account'; }
+function accMsg(t,bad){ const m=$('accMsg'); if(m){ m.textContent=t; m.style.color=bad?'#ff9aa8':'#9fe8b0'; } }
+async function accAuth(mode,email,pw){ if(!/^\S+@\S+\.\S+$/.test(email)) return accMsg('Type a valid email.',1); if(pw.length<6) return accMsg('Password needs 6 or more characters.',1); accMsg('Please wait...');
+  try{ const r=await accFetch(mode==='up'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email,password:pw})}); const j=await r.json().catch(()=>({}));
+    if(!r.ok){ const m=(j.msg||j.error_description||j.message||'').toLowerCase(); return accMsg(m.indexOf('invalid login')>=0?'Wrong email or password.':(m.indexOf('already')>=0?'That email already has an account. Use Sign in.':(m.indexOf('rate')>=0?'Too many tries. Wait a minute.':(j.msg||j.error_description||j.message||'Could not sign in.'))),1); }
+    if(!j.access_token){ return accMsg('Check your email and tap the link to confirm, then sign in.'); }
+    const s=accUser(j); if(!s.email) s.email=email; accSet(s); accUi(); const ov=$('accOv'); if(ov) ov.remove(); await accSync(true); accUi(); }catch(e){ accMsg('No internet connection.',1); } }
+async function accForgot(email){ if(!/^\S+@\S+\.\S+$/.test(email)) return accMsg('Type your email first.',1); try{ const r=await accFetch('/auth/v1/recover',{method:'POST',body:JSON.stringify({email:email})}); accMsg(r.ok?'Reset email sent. Open the link on this device.':'Could not send the email.',!r.ok); }catch(e){ accMsg('No internet connection.',1); } }
+function accOpen(){ let o=$('accOv'); if(o) o.remove(); o=document.createElement('div'); o.id='accOv'; o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,8,30,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;color:#fff';
+  const s=accSess(); const inp='width:260px;max-width:86vw;padding:12px;border-radius:12px;border:2px solid #6b5bd6;background:#1b1650;color:#fff;font-size:16px';
+  if(s){ o.innerHTML='<div style="font-size:22px;font-weight:900">Your account</div><p class="fine" style="margin:0">'+s.email+'</p><p class="fine" style="max-width:300px;margin:0">Your pets, coins, home and progress are saved online. Sign in on any phone to continue.</p><button class="primary" id="accSync">Save now</button><button class="secondary" id="accOut">Sign out</button><button class="secondary" id="accX">Close</button><p id="accMsg" class="fine" style="margin:0"></p>'; document.body.appendChild(o);
+    $('accSync').onclick=async()=>{ accMsg('Saving...'); const ok=await accPush(); accMsg(ok?'Saved online.':'Could not save. Check your internet.',!ok); };
+    $('accOut').onclick=async()=>{ await accPush(); accSet(null); accState=''; accUi(); o.remove(); }; }
+  else { o.innerHTML='<div style="font-size:22px;font-weight:900">Online account</div><p class="fine" style="max-width:300px;margin:0">Save your pets and progress online and play on any phone. Playing without an account still works.</p><input id="accEm" type="email" placeholder="Email" autocomplete="email" style="'+inp+'"><input id="accPw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" style="'+inp+'"><div style="display:flex;gap:8px"><button class="primary" id="accIn">Sign in</button><button class="secondary" id="accUp">Create account</button></div><button class="secondary" id="accFg">Forgot password</button><button class="secondary" id="accX">Close</button><p id="accMsg" class="fine" style="margin:0;max-width:300px"></p>'; document.body.appendChild(o);
+    $('accIn').onclick=()=>accAuth('in',$('accEm').value.trim(),$('accPw').value); $('accUp').onclick=()=>accAuth('up',$('accEm').value.trim(),$('accPw').value); $('accFg').onclick=()=>accForgot($('accEm').value.trim()); }
+  $('accX').onclick=()=>o.remove(); }
+(function(){ const b=$('acctBtn'); if(b) b.onclick=accOpen; accUi();
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&accSess()&&accTimer) accPush(); });
+  setInterval(()=>{ if(accSess()&&accTimer&&Date.now()>0) accPush(); },60000);
+  // password reset link
+  try{ const h=String(location.hash); if(/type=recovery/.test(h)){ const m=h.match(/access_token=([^&]+)/); if(m){ history.replaceState(null,'',location.pathname); setTimeout(async()=>{ const pw=prompt('Type your new password (6 or more characters):',''); if(pw&&pw.length>=6){ try{ const r=await accFetch('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:pw})},m[1]); alert(r.ok?'Password changed. Now sign in.':'Could not change the password. The link may have expired.'); }catch(e){ alert('No internet connection.'); } } },800); } } }catch(e){}
+  if(accSess()) setTimeout(()=>{ accSync(false); },2500); })();
+
 // ---- 3D Rush Run backdrop ----
 const RUN3D={on:false,jump:0,cheer:0,shake:0,dist:0,pref:store.get('tr_run3d','high'),bad:0,slow:0,dtAvg:.016,init:0};
+const RBG=[['meadow','Sunny Meadow',0,'garden',0],['beach','Palm Beach',1500,'beach',0],['moon','Moonlit Meadow',2000,'garden',1],['snow','Snow Peaks',2500,'snow',0],['candy','Candy Land',3500,'candy',0],['space','Neon Space',4500,'space',0]];
+function rbgSel(){ const id=(INV&&INV.rsel)||'meadow'; return RBG.find(b=>b[0]===id&&(b[2]===0||(INV.rbg||[]).indexOf(id)>=0))||RBG[0]; }
+function rbgThumb(b){ try{ if(!PET3D.ok) return ''; PET3D.setSize(640); const r=PET3D.run({world:b[3],t:2,dist:6,beat:0,jump:0,combo:0,shake:0,night:b[4],vw:96,vh:128,pet:null}); if(!r) return ''; const c=document.createElement('canvas'); c.width=96; c.height=128; c.getContext('2d').drawImage(r.canvas,0,PET3D.SZ-128,96,128,0,0,96,128); return c.toDataURL('image/jpeg',.8); }catch(e){ return ''; } }
 function run3dLabel(){ return '3D backdrop: '+({high:'High',low:'Low',off:'Off'}[RUN3D.pref]||'High'); }
 function run3dHit(q){ RUN3D.jump=1; if(q==='PERFECT') RUN3D.cheer=.8; }
 function run3dFrame(dt,g){ const cv3=$('bg3'); if(!cv3) return; const want=!!g&&RUN3D.pref!=='off'&&!RUN3D.bad&&GLOK&&typeof PET3D!=='undefined'&&PET3D.ok;
@@ -5040,8 +5129,8 @@ function run3dFrame(dt,g){ const cv3=$('bg3'); if(!cv3) return; const want=!!g&&
   if(cv3.width!==vw||cv3.height!==vh){ cv3.width=vw; cv3.height=vh; }
   const lvl=Math.min(g.level||1,10), mult=(g.rushT>0?1.9:1)*(g.slowT>0?.45:1); RUN3D.dist+=dt*(5+lvl*.5)*mult;
   RUN3D.jump=Math.max(0,RUN3D.jump-dt*2.2); RUN3D.cheer=Math.max(0,RUN3D.cheer-dt); RUN3D.shake=Math.max(0,RUN3D.shake-dt*3);
-  const p=petActive(), H=(INV&&INV.home)||{}, tt=performance.now()/1000;
-  const r=PET3D.run({world:H.world||'garden',t:tt,dist:RUN3D.dist,beat:(typeof beatP==='number'?beatP:0),jump:RUN3D.jump,combo:g.combo||0,shake:RUN3D.shake,night:homeNight(),vw:vw,vh:vh,pet:p?{spec:petSpec(p),act:RUN3D.cheer>0?'cheer':'run'}:null});
+  const p=petActive(), rb=rbgSel(), tt=performance.now()/1000;
+  const r=PET3D.run({world:rb[3],t:tt,dist:RUN3D.dist,beat:(typeof beatP==='number'?beatP:0),jump:RUN3D.jump,combo:g.combo||0,shake:RUN3D.shake,night:rb[4]?1:(rb[0]==='meadow'?homeNight():0),vw:vw,vh:vh,pet:p?{spec:petSpec(p),act:RUN3D.cheer>0?'cheer':'run'}:null});
   if(r) cv3.getContext('2d').drawImage(r.canvas,0,PET3D.SZ-vh,vw,vh,0,0,vw,vh); }
 (function(){ const b=$('r3Btn'); if(!b) return; b.textContent=run3dLabel(); b.onclick=()=>{ RUN3D.pref=({high:'low',low:'off',off:'high'})[RUN3D.pref]||'high'; RUN3D.bad=0; RUN3D.slow=0; store.set('tr_run3d',RUN3D.pref); b.textContent=run3dLabel(); }; })();
 
