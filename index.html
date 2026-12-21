@@ -286,7 +286,7 @@ h2{text-shadow:0 2px 0 rgba(0,0,0,.45),0 6px 10px rgba(0,0,0,.35)}
 
 <div class="screen" id="menu">
   <h1>TAP <span>RUSH</span></h1>
-  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.21.0</small></p>
+  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.22.0</small></p>
   <div id="teaser"></div><div id="wishCard" style="display:none"></div><button class="socBtn socHero">Friends & Ranks</button>
   <button class="chal" id="chalBtn" style="display:none">ACCEPT CHALLENGE<small id="chalInfo"></small></button>
   <div class="durrow" id="durRow">
@@ -5222,8 +5222,10 @@ function socBtnFill(b){ if(!b.__f){ b.__f=1; b.innerHTML='<span>'+socTrophy(44)+
 function socBadge(){ document.querySelectorAll('.socBtn').forEach(b=>{ b.classList.add('socHero'); socBtnFill(b); }); }
 function socToast(msg,q){ try{ document.querySelectorAll('.socToast').forEach(e=>e.remove()); const t=socEl('div',null,'socToast'); if(q&&PSP[q.s]) t.appendChild(socPortrait(socPetObj(q),38)); t.appendChild(socEl('span',msg)); document.body.appendChild(t); setTimeout(()=>t.remove(),4800); }catch(e){} }
 function socPetObj(q){ return {id:'sp'+(q.n||'')+q.s,sp:q.s,pi:q.i||0,name:q.n||'Pet',style:q.y||0,hue:q.h||0,xp:q.x||0,acc:(q.a||[]).slice(0,4),hun:80,hap:80,ene:90,ts:Date.now(),sleep:false}; }
-function socPortrait(obj,size,key){ const cv=document.createElement('canvas'); cv.width=cv.height=size; cv.style.cssText='width:'+size+'px;height:'+size+'px;display:block;flex:none'; const k=key||(obj.sp+'|'+obj.pi+'|'+obj.style+'|'+obj.hue+'|'+(obj.acc||[]).join(',')+'|'+Math.floor((obj.xp||0)/200)+'|'+size);
-  const draw=()=>{ const c=cv.getContext('2d'); try{ if(!PSP[obj.sp]) throw 0; let src=SOC_PC[k]; if(!src){ src=document.createElement('canvas'); src.width=src.height=size; petDraw(src.getContext('2d'),0,0,size,size,obj,{size:Math.max(96,size),t:0,act:'idle'}); SOC_PC[k]=src; } c.drawImage(src,0,0); }catch(e){ c.fillStyle='#6b5bd6'; c.beginPath(); c.arc(size/2,size/2,size*.42,0,7); c.fill(); c.fillStyle='#fff'; c.font='bold '+Math.round(size*.45)+'px sans-serif'; c.textAlign='center'; c.fillText(String(obj.name||'?').charAt(0).toUpperCase(),size/2,size*.65); } };
+const SOC_LIVE=[];
+function socPortrait(obj,size,key){ const cv=document.createElement('canvas'); const px=size*2; cv.width=cv.height=px; cv.style.cssText='width:'+size+'px;height:'+size+'px;display:block;flex:none'; const k=key||(obj.sp+'|'+obj.pi+'|'+obj.style+'|'+obj.hue+'|'+(obj.acc||[]).join(',')+'|'+Math.floor((obj.xp||0)/200)+'|'+size); let tries=0;
+  const fb=()=>{ const c=cv.getContext('2d'); c.clearRect(0,0,px,px); c.fillStyle='rgba(120,100,230,.55)'; c.beginPath(); c.arc(px/2,px/2,px*.38,0,7); c.fill(); c.fillStyle='#fff'; c.font='bold '+Math.round(px*.4)+'px sans-serif'; c.textAlign='center'; c.fillText(String(obj.name||'?').charAt(0).toUpperCase(),px/2,px*.64); };
+  const draw=()=>{ const c=cv.getContext('2d'); try{ if(!PSP[obj.sp]) throw 0; let src=SOC_PC[k]; if(!src){ if(GLOK){ try{ PET3D.preload([obj.sp]); }catch(e){} if(PET3D.pending&&PET3D.pending(obj.sp)){ fb(); if(tries++<50) setTimeout(draw,600); return; } } src=document.createElement('canvas'); src.width=src.height=px; petDraw(src.getContext('2d'),0,0,px,px,obj,{size:192,t:0,act:'idle'}); SOC_PC[k]=src; } c.clearRect(0,0,px,px); c.drawImage(src,0,0); }catch(e){ fb(); } };
   setTimeout(draw,(SOC_PN++%12)*20); return cv; }
 function socPetName(pr){ const q=pr&&pr.pet; return q?(q.n+' the '+(PSP[q.s]?PSP[q.s].n:'pet')):'no pet yet'; }
 function socEl(tag,txt,cls,css){ const e=document.createElement(tag); if(txt!==undefined&&txt!==null) e.textContent=txt; if(cls) e.className=cls; if(css) e.style.cssText=css; return e; }
@@ -5243,7 +5245,10 @@ function socFly(p){ return new Promise(res=>{ const bg=socEl('div',null,'socPop'
 function socBorrowV(){ const id=store.get('tr_borrow',0); if(!id||!accSess()) return null; const uid=accSess().uid; const v=SOC.vis.find(x=>x.id===id); if(v&&v.status==='active'&&v.host===uid&&Date.parse(v.until)>Date.now()&&v.pet&&PSP[v.pet.s]) return v; return null; }
 let SOC_BP=null;
 function petRunner(){ try{ const v=socBorrowV(); if(v){ if(!SOC_BP||SOC_BP.vid!==v.id){ const o=socPetObj(v.pet); o.vid=v.id; o.id='b'+v.id; o.borrowed=1; o.owner=(SOC.profs[v.owner]||{}).name||''; SOC_BP=o; } return SOC_BP; } }catch(e){} return petActive(); }
-function socRunStart(g){ if(!accSess()) return; const v=socBorrowV(); WAL.run={score:g.score|0,secs:Math.round(g.t||0),hits:g.hits|0,perf:Math.floor(g.perfects||0),chains:g.chains|0,cores:g.cores|0,zc:g.zCoins|0,visit:v?v.id:null,at:Date.now()}; try{ store.set('tr_walrun',WAL.run); }catch(e){} SOC.subP=new Promise(r=>{ SOC.subRes=r; }); clearTimeout(WAL.t); WAL.t=setTimeout(walSync,2500); }
+function socRunStart(g){ if(!accSess()) return; const v=socBorrowV(); const wall=WAL.rs?Math.round((Date.now()-WAL.rs)/1000):0; const secs=Math.max(Math.round(g.t||0),wall); const n={score:g.score|0,secs:secs,hits:g.hits|0,perf:Math.floor(g.perfects||0),chains:g.chains|0,cores:g.cores|0,zc:g.zCoins|0,visit:v?v.id:null,at:Date.now()}; const o=WAL.run;
+  if(o&&!o.visit&&!n.visit){ n.score=Math.max(o.score,n.score); ['secs','hits','perf','chains','cores','zc'].forEach(f=>{ n[f]+=o[f]; }); }
+  WAL.run=n; try{ store.set('tr_walrun',WAL.run); }catch(e){} SOC.subP=new Promise(r=>{ SOC.subRes=r; }); clearTimeout(WAL.t); WAL.t=setTimeout(walSync,2500); }
+(function(){ const sg=startGame; startGame=function(){ WAL.rs=Date.now(); return sg.apply(this,arguments); }; })();
 // rewards
 async function socClaim(){ try{ if(!accSess()) return; const r=await sbq('/rest/v1/rpc/claim_rewards',{method:'POST',body:'{}'}); (r||[]).forEach(x=>{ const top=x.rank<=3; socPopup({medal:top?x.rank:0,title:(x.kind==='week'?'WEEKLY':'MONTHLY')+' REWARD!',text:'You finished #'+x.rank+' in the '+(x.kind==='week'?'weekly':'monthly')+' ranks. +'+x.coins+' coins are yours!',btns:[['Collect','','o']]}); }); if(r&&r.length) walRefresh(); }catch(e){} }
 // inbox (coins earned by your pet while it visits friends)
@@ -5279,6 +5284,7 @@ function socRender(){ const o=$('socOv'); if(!o) return; const keep=o.scrollTop;
 function socRenderFriends(W,uid,me){
   const hero=socEl('div',null,'scard','display:flex;gap:12px;align-items:center'); const rp=petRunner(); if(rp) hero.appendChild(socPortrait(rp.borrowed?rp:rp,74)); const hc=socEl('div',null,null,'flex:1;min-width:0'); hc.appendChild(socEl('div',me.name||'Player',null,'font-size:18px;font-weight:900')); hc.appendChild(socEl('div','YOUR PLAYER ID (friend code)',null,'font-size:11px;opacity:.8;font-weight:800;letter-spacing:.5px'));
   const cd=socEl('div',me.code||'......',null,'font-size:30px;font-weight:900;letter-spacing:6px;color:#ffd166;text-shadow:0 2px 0 rgba(0,0,0,.4);cursor:pointer'); cd.onclick=()=>{ try{ navigator.clipboard.writeText(me.code||'').catch(()=>{}); }catch(e){} SOC.msg='Player ID copied. Share it with friends!'; socRender(); }; hc.appendChild(cd); hc.appendChild(socEl('div','Tap to copy. Friends type it to add you, and you decide to accept.',null,'font-size:11px;opacity:.8')); hero.appendChild(hc); W.appendChild(hero);
+  { const L=SOC.last; let t=''; if(WAL.err) t='Waiting to save your last run ('+WAL.err+'). It retries by itself.'; else if(WAL.run) t='Saving your last run...'; else if(L) t=L.ok?('Last run counted'+(L.owner?' (owner got '+L.owner+' coins)':'')+'.'):('Last run NOT counted: '+L.reason); if(t) W.appendChild(socEl('div',t,'scard','font-size:12px;opacity:.9')); }
   const row=socEl('div',null,null,'display:flex;gap:8px'); const inp=socEl('input',null,null,'flex:1;padding:11px;border-radius:12px;border:2px solid #6b5bd6;background:#1b1650;color:#fff;font-size:16px;min-width:0;text-transform:uppercase'); inp.placeholder="Friend's Player ID"; inp.maxLength=20; row.appendChild(inp); socBtn(row,'Add friend',async()=>{ SOC.msg=await socAddFriend(inp.value); await socPoll(); socRender(); },'g'); W.appendChild(row);
   const bv=socBorrowV(); if(bv){ const d=socEl('div',null,'scard me','display:flex;gap:10px;align-items:center'); d.appendChild(socPortrait(socPetObj(bv.pet),52)); d.appendChild(socEl('div','Running with '+bv.pet.n+' (from '+((SOC.profs[bv.owner]||{}).name||'a friend')+'). 20% of your run coins go to the owner.',null,'flex:1;font-size:13px;font-weight:700')); socBtn(d,'My pet',async()=>{ store.set('tr_borrow',0); SOC_BP=null; SOC.msg='Back to your own pet.'; socRender(); },'r'); W.appendChild(d); }
   const reqs=[]; SOC.fr.filter(f=>f.status==='pending'&&f.b===uid).forEach(f=>reqs.push(['f',f])); SOC.vis.filter(v=>v.status==='offer'&&v.host===uid).forEach(v=>reqs.push(['o',v])); SOC.vis.filter(v=>v.status==='ask'&&v.owner===uid).forEach(v=>reqs.push(['a',v]));
@@ -5335,11 +5341,11 @@ async function walSync(){ if(WAL.busy||!WAL.ok||!accSess()) return; const run=WA
   try{
     if(run){ const claim=Math.max(0,d); const j=await sbq('/rest/v1/rpc/submit_run',{method:'POST',body:JSON.stringify({p_score:run.score,p_secs:run.secs,p_hits:run.hits,p_perf:run.perf,p_chains:run.chains,p_cores:run.cores,p_zc:run.zc,p_claim:claim,p_visit:run.visit||null})});
       WAL.run=null; try{ localStorage.removeItem('tr_walrun'); }catch(e){} const b=+(await sbq('/rest/v1/rpc/wallet_get',{method:'POST',body:'{}'})); WAL.base=b; coins=b+Math.min(d,0); saveProg(); try{ refreshMenu(); }catch(e){}
-      if(j&&j.ok===false) socToast('This run was not counted: it failed the fair-play check.'); else if(j&&j.owner) socToast('You shared '+j.owner+' coins with the pet owner. Nice teamwork!');
+      SOC.last={ok:!(j&&j.ok===false),reason:j&&j.reason,owner:j&&j.owner,host:j&&j.host,at:Date.now()}; WAL.err=''; if(j&&j.ok===false) socToast('Run not counted by the server ('+(j.reason||'check')+'). Tell the game maker this code.'); else if(j&&j.owner) socToast('You shared '+j.owner+' coins with the pet owner. Nice teamwork!');
       if(SOC.subRes){ SOC.subRes(); SOC.subRes=null; } }
     else { const j=await sbq('/rest/v1/rpc/wallet_sync',{method:'POST',body:JSON.stringify({p_delta:d,p_kind:d<0?'spend':'misc',p_score:0,p_secs:0})}); WAL.base=+j.coins; if(coins!==WAL.base){ coins=WAL.base; saveProg(); try{ refreshMenu(); }catch(e){} } }
     WAL.busy=false; if(coins!==WAL.base) walDirty(); }
-  catch(e){ WAL.busy=false; clearTimeout(WAL.t); WAL.t=setTimeout(walSync,20000); } }
+  catch(e){ WAL.busy=false; const m=String(e&&e.message||e).slice(0,160); if(WAL.err!==m){ WAL.err=m; socToast('Could not save your run yet. Will retry.'); } clearTimeout(WAL.t); WAL.t=setTimeout(walSync,20000); } }
 
 // ================= SERVER VAULT (v0.21): purchases are owned on the server =================
 const VAULT={ent:null,q:store.get('tr_vq',[]),busy:false};
