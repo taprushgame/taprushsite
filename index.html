@@ -463,6 +463,7 @@ html body .gscreen .gbody{background:transparent!important}
 html body .gscreen .ghead b,html body .gscreen .ghead span{color:#fff}
 html body .screen .item button,html body .screen .gcard button.primary{border-radius:14px}
 html body #memScreen .gbody,html body #memScreen .gbody>div{background:transparent!important}
+html body .screen details summary{cursor:pointer;display:inline-block;padding:8px 18px;border-radius:999px;background:linear-gradient(#6a56d8,#3a2aa8);border:2px solid rgba(255,255,255,.4);color:#fff;font-weight:900;font-size:13px;box-shadow:0 3px 0 #1a0e66;list-style:none}html body .screen details[open] summary{background:linear-gradient(#ffd966,#f0a020);color:#4a2a00}html body .screen details>*:not(summary){margin-top:8px}
 </style>
 <style id="v28css">.v28rw{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:6px 0}
 .v28rk{border-radius:14px;padding:6px 4px;background:linear-gradient(#3a3aa8,#22227a);border:2px solid #6a6ae0;display:flex;align-items:center;gap:6px;text-align:left}
@@ -491,7 +492,7 @@ html body #memScreen .gbody,html body #memScreen .gbody>div{background:transpare
 
 <div class="screen" id="menu">
   <h1>TAP <span>RUSH</span></h1>
-  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.31.2</small></p>
+  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.31.3</small></p>
   <div id="teaser"></div><div id="wishCard" style="display:none"></div><button class="socBtn socHero">Friends & Ranks</button>
   <button class="chal" id="chalBtn" style="display:none">ACCEPT CHALLENGE<small id="chalInfo"></small></button>
   <div class="durrow" id="durRow">
@@ -569,10 +570,11 @@ html body #memScreen .gbody,html body #memScreen .gbody>div{background:transpare
   <div class="pcard" style="gap:8px">
     <button class="primary" id="acctBtn">Sign in / Create account</button><button class="socBtn socHero">Friends & Ranks</button><p class="tag" id="acctInfo" style="margin:0"></p><p class="tag" id="cloudInfo" style="margin:0"></p>
     <div id="cloudBox" class="hidden" style="display:flex;flex-direction:column;gap:6px;align-items:center;width:100%"><div class="fine">Your Player ID (keep it private):</div><input id="pidShow" type="text" readonly><div class="fine">Restore on another phone:</div><input id="pidIn" type="text" placeholder="Paste Player ID" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="secondary" id="pidGo">Restore from cloud</button></div>
-    <div class="fine" style="margin-top:4px">Save Code: works with no internet. Copy it somewhere safe and paste it on any phone to continue.</div>
+    <details id="bkp" style="width:100%"><summary>Offline backup code</summary>
+    <div class="fine" style="margin-top:4px">No account? Copy this code somewhere safe. Paste it on another phone to continue.</div>
     <textarea id="saveCode" readonly></textarea><button class="secondary" id="saveCopy">Copy Save Code</button>
     <input id="saveIn" type="text" placeholder="Paste a Save Code here" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="secondary" id="saveGo">Restore from Save Code</button>
-    <p class="pmsg" id="saveMsg"></p>
+    <p class="pmsg" id="saveMsg"></p></details>
   </div>
   <button class="secondary" id="profBack">← Back</button>
 </div>
@@ -2011,7 +2013,7 @@ function renderProfile(msg){
 function renderCloudInfo(){
   const on=cloudOn(); if(!$('cloudInfo')) return; $('cloudBox').classList.toggle('hidden',!on);
   if(on){ const t=parseInt(localStorage.getItem('tr2_cloud_t')||'0',10); $('cloudInfo').textContent=cloudState==='err'?'Cloud save: offline right now. It will retry on your next change.':'Cloud save is ON'+(t?' · last saved '+new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'. Progress saves automatically.'; $('pidShow').value=getPid(); }
-  else $('cloudInfo').textContent='Online cloud save is not switched on yet. Your progress is saved on this phone. Use the Save Code below to move to a new phone.';
+  else { $('cloudInfo').textContent=''; $('cloudInfo').style.display='none'; }
 }
 function profLoop(){ if($('profScreen').classList.contains('hidden')){ profRaf=0; return; } profRaf=requestAnimationFrame(profLoop);
   const cv2=$('bopCv'), c=cv2.getContext('2d'), t=(performance.now()-profT0)/1000; c.clearRect(0,0,300,230);
@@ -5378,7 +5380,7 @@ async function accSync(first){ const rem=await accPull(); if(rem===undefined){ a
   if(rp>lp||lp===0){ if(lp===0||!first||confirm('Your online save is further along than this phone. Use the online save?')){ accApply(rem); accState='ok'; location.reload(); return; } }
   else if(first&&rp<lp){ if(!confirm('This phone has more progress than your online save. OK = keep this phone\'s progress and upload it. Cancel = use the online save instead.')){ accApply(rem); location.reload(); return; } }
   await accPush(); }
-function accUi(){ const el=$('acctInfo'); const s=accSess(); if(el) el.textContent=s?('Signed in as '+s.email+(accState==='err'?' - offline right now, will retry.':' - online save is on.')):'Not signed in. Progress is saved on this phone only.'; const b=$('acctBtn'); if(b) b.textContent=s?'Account (signed in)':'Sign in / Create account'; }
+function accUi(){ const el=$('acctInfo'); const s=accSess(); if(el) el.textContent=s?('Signed in as '+s.email+(accState==='err'?' - offline right now, will retry.':' - online save is on.')):'Not signed in. Create a free account to keep your progress safe and play on any phone.'; const b=$('acctBtn'); if(b) b.textContent=s?'Account (signed in)':'Sign in / Create account'; }
 function accMsg(t,bad){ const m=$('accMsg'); if(m){ m.textContent=t; m.style.color=bad?'#ff9aa8':'#9fe8b0'; } }
 async function accAuth(mode,email,pw){ if(!/^\S+@\S+\.\S+$/.test(email)) return accMsg('Type a valid email.',1); if(pw.length<6) return accMsg('Password needs 6 or more characters.',1); accMsg('Please wait...');
   try{ const r=await accFetch(mode==='up'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email,password:pw})}); const j=await r.json().catch(()=>({}));
@@ -5876,7 +5878,7 @@ function sync(){ if(!hub.classList.contains('x')) hub.classList.add('x'); try{ i
   try{ const Ls=v25Next(); nxIt=Ls[0]; nx.innerHTML='<span class="i">'+nxIt.i+'</span><div>'+esc(nxIt.t)+'<small>'+esc(nxIt.s)+'</small></div>'; }catch(e){}
 }
 nx.onclick=()=>{ if(nxIt) nxIt.f(); };
-function settings(){ const ov=el('div','v25ov'); ov.id='v25set'; const c=el('div','v25card'); c.appendChild(el('div','v25rib','SETTINGS')); ['themeBtn','soundBtn','musicBtn','vibBtn','allBtn','fxBtn','r3Btn','codeBtn','installBtn'].forEach(id=>{ const o=$(id); if(!o||o.style.display==='none') return; const b=el('button','v25btn blue small',esc(o.textContent)); b.onclick=()=>{ o.click(); setTimeout(()=>{ b.textContent=o.textContent; },60); }; c.appendChild(b); }); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.31.2')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
+function settings(){ const ov=el('div','v25ov'); ov.id='v25set'; const c=el('div','v25card'); c.appendChild(el('div','v25rib','SETTINGS')); ['themeBtn','soundBtn','musicBtn','vibBtn','allBtn','fxBtn','r3Btn','codeBtn','installBtn'].forEach(id=>{ const o=$(id); if(!o||o.style.display==='none') return; const b=el('button','v25btn blue small',esc(o.textContent)); b.onclick=()=>{ o.click(); setTimeout(()=>{ b.textContent=o.textContent; },60); }; c.appendChild(b); }); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.31.3')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
 // ---- background: the pet's own 3D world with pets walking about ----
 let hubOn=false, last=0, ctx=cv.getContext('2d');
 function showHub(on){ if(on===hubOn) return; hubOn=on; document.body.classList.toggle('hub25on',on); if(on){ sync(); requestAnimationFrame(loop); } }
