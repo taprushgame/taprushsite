@@ -435,6 +435,35 @@ body.hub25on #menu{visibility:hidden}
 .v30sn.r3{position:relative;overflow:hidden}.v30sn.r2::after,.v30sn.r3::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;animation:v30sh 2.4s linear infinite;pointer-events:none}
 @keyframes v30sh{0%{background-position:150% 0}100%{background-position:-100% 0}}
 </style>
+<style id="v32css">/* ===== v0.31.2 unified look: every screen matches the home page ===== */
+html body .screen:not(#menu):not(#homeScreen):not(#endScreen){background:radial-gradient(ellipse at 50% -8%,rgba(150,120,255,.65),rgba(60,30,170,0) 58%),linear-gradient(#2a1a86,#170c58 55%,#0c0636)!important;color:#fff}
+html body .screen:not(#menu):not(#homeScreen):not(#endScreen)::before{background:radial-gradient(circle,rgba(255,255,255,.8) 0 1px,transparent 2px) 12% 18%/173px 211px,radial-gradient(circle,rgba(255,255,255,.5) 0 1px,transparent 2px) 60% 40%/257px 193px,radial-gradient(circle,rgba(255,214,102,.6) 0 1.5px,transparent 2.5px) 30% 70%/311px 277px;animation:none;opacity:.7}
+html body .screen:not(#menu):not(#homeScreen):not(#endScreen)::after{opacity:.28}
+html body .screen h2{display:inline-block;margin:6px auto 4px;padding:8px 28px;border-radius:18px;background:linear-gradient(#ffd966,#f0a020 60%,#e08a00);border:3px solid #fff3b0;color:#4a2a00;font-weight:900;letter-spacing:1px;text-shadow:0 2px 0 rgba(255,255,255,.45);box-shadow:0 5px 0 #8a4a00,0 10px 18px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.6)}
+html body .screen h3{color:#ffe27a;text-shadow:0 2px 0 rgba(0,0,0,.45);font-weight:900}
+html body .screen p,html body .screen .tag,html body .screen .fine{color:#dcd6ff}
+html body .screen button.topback,html body .screen button.secondary,html body .screen button.gback{background:linear-gradient(#7ab6ff,#3a74f0 55%,#2a52c8)!important;border:2px solid rgba(255,255,255,.75)!important;color:#fff!important;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.35);border-radius:16px;box-shadow:0 5px 0 #14308a,0 10px 14px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.5)!important}
+html body .screen button.primary{background:linear-gradient(#a8f478,#38c458 55%,#1fa040)!important;border:3px solid #ffe36b!important;color:#fff!important;font-weight:900;text-shadow:0 2px 0 #0a5a22;border-radius:20px;box-shadow:0 6px 0 #0a5a22,0 12px 18px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.55)!important}
+html body .screen button.gift{background:linear-gradient(#ffd166,#ff9a3a 55%,#e86a10)!important;border:3px solid #fff3b0!important;color:#4a2000!important;font-weight:900;border-radius:20px;text-shadow:0 2px 0 rgba(255,255,255,.4);box-shadow:0 6px 0 #8a3a00,0 12px 18px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.6)!important}
+html body .screen button.gift.spinb{background:linear-gradient(#e6b0ff,#a040f0 55%,#6a20c0)!important;color:#fff!important;border-color:#f5d8ff!important;box-shadow:0 6px 0 #3a1080,0 12px 18px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.5)!important;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+html body .screen .durrow button,html body .screen .stages span{background:linear-gradient(#6a56d8,#3a2aa8)!important;border:2px solid rgba(255,255,255,.4)!important;color:#fff!important;font-weight:900;border-radius:999px;box-shadow:0 3px 0 #1a0e66,inset 0 2px 0 rgba(255,255,255,.3)}
+html body .screen .durrow button.on,html body .screen .stages span.on{background:linear-gradient(#ffd966,#f0a020)!important;color:#4a2a00!important;border-color:#fff3b0!important;box-shadow:0 3px 0 #8a4a00,0 0 14px rgba(255,200,60,.6)!important}
+html body .screen .item,html body .screen .gcard,html body .screen .pcard,html body .screen .lvbox,html body .screen .stats,html body .screen #misList>*,html body .screen .rank{background:linear-gradient(#5b3fe0,#3a1fa8)!important;border:2px solid rgba(255,201,51,.6)!important;border-radius:18px;box-shadow:0 5px 0 #1a0e66,0 10px 16px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.28)!important;color:#fff}
+html body .screen .item .ds,html body .screen .gd{color:#d8d0ff}
+html body .screen .gt{color:#fff;font-weight:900}
+html body .screen em.tagopen,html body .screen .tagopen{background:linear-gradient(#7aff9a,#1fae66)!important;color:#05401f!important;border-radius:10px;font-weight:900;font-style:normal;padding:2px 8px}
+html body .screen .xpbar{background:rgba(0,0,0,.4)!important;border:2px solid rgba(255,255,255,.5);border-radius:12px;overflow:hidden;height:16px}
+html body .screen .xpbar i{background:linear-gradient(#aaffc8,#2ac46a)!important;border-radius:10px}
+html body .screen .coinbar{display:inline-block;padding:6px 16px;border-radius:999px;background:linear-gradient(#3a5ad8,#1a2a8a);border:2px solid #ffd166;color:#fff;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+html body .screen .coin,html body .screen .lvrow span.coin,html body .screen .lvrow>span:first-of-type{color:#ffe27a}
+html body .screen input,html body .screen textarea{background:rgba(10,6,50,.7)!important;border:2px solid rgba(255,201,51,.5)!important;border-radius:14px;color:#fff!important}
+html body .screen .ghead,html body .screen .gfoot{background:linear-gradient(#5b3fe0,#2a1a86)!important;border-bottom:3px solid #ffc933;color:#fff}
+html body .gscreen{background:radial-gradient(ellipse at 50% 0,rgba(150,120,255,.5),rgba(60,30,170,0) 60%),linear-gradient(#2a1a86,#0c0636)!important}
+html body .gscreen .gbody{background:transparent!important}
+html body .gscreen .ghead b,html body .gscreen .ghead span{color:#fff}
+html body .screen .item button,html body .screen .gcard button.primary{border-radius:14px}
+html body #memScreen .gbody,html body #memScreen .gbody>div{background:transparent!important}
+</style>
 <style id="v28css">.v28rw{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:6px 0}
 .v28rk{border-radius:14px;padding:6px 4px;background:linear-gradient(#3a3aa8,#22227a);border:2px solid #6a6ae0;display:flex;align-items:center;gap:6px;text-align:left}
 .v28r0{border-color:#ffd166;background:linear-gradient(#6a4ad8,#3a2a98);box-shadow:0 0 14px rgba(255,209,102,.45)}.v28r1{border-color:#cfd8f0}.v28r2{border-color:#d89a60}
@@ -462,7 +491,7 @@ body.hub25on #menu{visibility:hidden}
 
 <div class="screen" id="menu">
   <h1>TAP <span>RUSH</span></h1>
-  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.31.1</small></p>
+  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.31.2</small></p>
   <div id="teaser"></div><div id="wishCard" style="display:none"></div><button class="socBtn socHero">Friends & Ranks</button>
   <button class="chal" id="chalBtn" style="display:none">ACCEPT CHALLENGE<small id="chalInfo"></small></button>
   <div class="durrow" id="durRow">
@@ -5847,7 +5876,7 @@ function sync(){ if(!hub.classList.contains('x')) hub.classList.add('x'); try{ i
   try{ const Ls=v25Next(); nxIt=Ls[0]; nx.innerHTML='<span class="i">'+nxIt.i+'</span><div>'+esc(nxIt.t)+'<small>'+esc(nxIt.s)+'</small></div>'; }catch(e){}
 }
 nx.onclick=()=>{ if(nxIt) nxIt.f(); };
-function settings(){ const ov=el('div','v25ov'); ov.id='v25set'; const c=el('div','v25card'); c.appendChild(el('div','v25rib','SETTINGS')); ['themeBtn','soundBtn','musicBtn','vibBtn','allBtn','fxBtn','r3Btn','codeBtn','installBtn'].forEach(id=>{ const o=$(id); if(!o||o.style.display==='none') return; const b=el('button','v25btn blue small',esc(o.textContent)); b.onclick=()=>{ o.click(); setTimeout(()=>{ b.textContent=o.textContent; },60); }; c.appendChild(b); }); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.31.1')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
+function settings(){ const ov=el('div','v25ov'); ov.id='v25set'; const c=el('div','v25card'); c.appendChild(el('div','v25rib','SETTINGS')); ['themeBtn','soundBtn','musicBtn','vibBtn','allBtn','fxBtn','r3Btn','codeBtn','installBtn'].forEach(id=>{ const o=$(id); if(!o||o.style.display==='none') return; const b=el('button','v25btn blue small',esc(o.textContent)); b.onclick=()=>{ o.click(); setTimeout(()=>{ b.textContent=o.textContent; },60); }; c.appendChild(b); }); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.31.2')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
 // ---- background: the pet's own 3D world with pets walking about ----
 let hubOn=false, last=0, ctx=cv.getContext('2d');
 function showHub(on){ if(on===hubOn) return; hubOn=on; document.body.classList.toggle('hub25on',on); if(on){ sync(); requestAnimationFrame(loop); } }
