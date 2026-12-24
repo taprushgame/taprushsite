@@ -526,7 +526,7 @@ html[data-theme="bright"] body .screen:not(#menu):not(#game){background:radial-g
 
 <div class="screen" id="menu">
   <h1>TAP <span>RUSH</span></h1>
-  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.32.0</small></p>
+  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.32.1</small></p>
   <div id="teaser"></div><div id="wishCard" style="display:none"></div><button class="socBtn socHero">Friends & Ranks</button>
   <button class="chal" id="chalBtn" style="display:none">ACCEPT CHALLENGE<small id="chalInfo"></small></button>
   <div class="durrow" id="durRow">
@@ -5381,6 +5381,13 @@ Object.keys(WCAT).forEach(k=>{ if(WCAT[k].indexOf('field')<0) WCAT[k].push('fiel
 WILDN.desert='Golden Dunes'; WILDN.farm='Meadow Fields';
 HWORLDS.push(['farm','Sunny Farm',8000,'Green fields, a barn, hay bales and a big blue sky.'],['desert','Desert Oasis',20000,'Golden dunes, cacti, pyramids and a hot sun.']); HWORLDS.sort((a,b)=>a[2]-b[2]);
 window.hFar=function(){ try{ const H=homeData(), m=(H.zs||{})[H.world]||{}; return homeZn().some(id=>m[id]&&m[id][1]>1); }catch(e){ return false; } };
+
+// iPhone: some action buttons were painted invisible by Safari. Give every list button its own inline style so nothing can hide it.
+function fixItemButtons(){ try{ document.querySelectorAll('.item button,.bpk button,#v25set button.gold').forEach(b=>{ const d=b.disabled, st=b.style, S=(k,v)=>st.setProperty(k,v,'important');
+  S('display','inline-flex'); S('align-items','center'); S('justify-content','center'); S('visibility','visible'); S('opacity','1'); S('position','relative'); S('z-index','2'); S('flex','none');
+  if(b.closest('.item')){ S('min-width','84px'); S('min-height','40px'); S('padding','8px 14px'); S('white-space','nowrap'); S('border-radius','12px'); S('font-weight','900'); S('font-size','14px'); }
+  const fg=d?'#ffffff':'#2b1200'; S('color',fg); S('-webkit-text-fill-color',fg); S('background-image','none'); S('background-color',d?'#6a58c8':'#ffb43a'); S('border',d?'2px solid rgba(255,255,255,.55)':'2px solid #b87810'); }); }catch(e){} }
+setInterval(fixItemButtons,600);
 function fieldOwned(){ try{ const z=homeData().zn||{}; return Object.keys(z).some(w=>(z[w]||[]).indexOf('field')>=0); }catch(e){ return false; } }
 function forageCheck(p){ if(!p||!p.fd||Date.now()<p.fd) return false; p.fd=0; p.hun=cl(p.hun+35,0,100); p.hap=cl(p.hap+6,0,100); const r=Math.random(), k=r<.55?'kibble':(r<.85?'treat':(r<.95?'gourmet':'energy')); INV.food[k]=(INV.food[k]|0)+1; if(Math.random()<.4) INV.food.kibble=(INV.food.kibble|0)+1; invSave(); petsSave(); try{ toast(p.name+' came back from the field, full, with a '+FOODS.find(f=>f[0]===k)[1]+'!'); }catch(e){} return true; }
 function forageGo(p){ if(!p||p.fd) return; p.fd=Date.now()+8*60000; petsSave(); petRender(p.name+' ran off to the field to look for food. Back in 8 minutes.'); }
@@ -6113,7 +6120,7 @@ function settings(){ const ov=el('div','v25ov'); ov.id='v25set'; const c=el('div
  function sync(){ try{ refreshMenu(); }catch(e){} bs.forEach(q=>{ q.b.textContent=lab(q.id); }); }
  ids.forEach(id=>{ const o=$(id); if(!o||o.style.display==='none') return; const b=el('button','v25btn blue small',esc(lab(id))); bs.push({id:id,b:b});
   b.onclick=()=>{ if(id==='codeBtn'||id==='installBtn'){ ov.remove(); o.click(); return; } if(id==='musicBtn'){ ov.remove(); o.click(); return; } o.click(); setTimeout(sync,30); setTimeout(sync,200); }; c.appendChild(b); });
- sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.32.0')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
+ sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.32.1')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
 // ---- background: the pet's own 3D world with pets walking about ----
 let hubOn=false, last=0, ctx=cv.getContext('2d');
 function showHub(on){ if(on===hubOn) return; hubOn=on; document.body.classList.toggle('hub25on',on); if(on){ sync(); requestAnimationFrame(loop); } }
