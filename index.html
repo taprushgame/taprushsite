@@ -526,7 +526,7 @@ html[data-theme="bright"] body .screen:not(#menu):not(#game){background:radial-g
 
 <div class="screen" id="menu">
   <h1>TAP <span>RUSH</span></h1>
-  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.33.1</small></p>
+  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.34.2</small></p>
   <div id="teaser"></div><div id="wishCard" style="display:none"></div><button class="socBtn socHero">Friends & Ranks</button>
   <button class="chal" id="chalBtn" style="display:none">ACCEPT CHALLENGE<small id="chalInfo"></small></button>
   <div class="durrow" id="durRow">
@@ -4186,9 +4186,11 @@ function refreshKids(){
   $('kSoundBtn').textContent='Sounds: '+(sound?'On':'Off');
   $('kFine').textContent = ('speechSynthesis' in window) ? 'Tip: tap Voice to try other voices. Kids Mode uses a soft handpan sound.' : 'This device has no voice support, so names will only show on screen.';
 }
-$('kidsBtn').onclick=()=>{ stopTeasers(); $('menu').classList.add('hidden'); $('kidsScreen').classList.remove('hidden'); refreshKids(); };
+const IS_IOS=(/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||((navigator.platform==='MacIntel'||/Mac/i.test(navigator.userAgent||''))&&(navigator.maxTouchPoints||0)>1));
+function kidsBlocked(){ const T=window.v25Tools; const msg='Kids Mode is currently unavailable on iPhone. Please use an Android device.'; const mk=(c,t)=>{ const d=document.createElement('div'); d.className=c; d.textContent=t; return d; }; if(T&&T.overlay){ const ov=T.overlay(), card=mk('v25card',''); card.appendChild(mk('v25rib','KIDS MODE')); const m=mk('v25sub',msg); m.style.cssText='font-size:16px;line-height:1.4;margin:14px 6px'; card.appendChild(m); const b=document.createElement('button'); b.className='v25btn gold small'; b.textContent='OK'; b.onclick=()=>ov.remove(); card.appendChild(b); ov.appendChild(card); } else { alert(msg); } }
+$('kidsBtn').onclick=()=>{ if(IS_IOS){ kidsBlocked(); return; } stopTeasers(); $('menu').classList.add('hidden'); $('kidsScreen').classList.remove('hidden'); refreshKids(); };
 $('kLearnBtn').onclick=openLearn; $('kParentBtn').onclick=openParent; $('kBackBtn').onclick=()=>{ $('kidsScreen').classList.add('hidden'); $('menu').classList.remove('hidden'); startTeasers(); };
-$('kPlayBtn').onclick=()=>startGame('kids');
+$('kPlayBtn').onclick=()=>{ if(IS_IOS){ kidsBlocked(); return; } startGame('kids'); };
 document.querySelectorAll('#kcatRow button').forEach(b=>b.onclick=()=>{ kCat=b.dataset.k; store.set('tr2_kcat',kCat); refreshKids(); });
 $('kVoiceBtn').onclick=()=>{
   const o=voiceOpts();
@@ -5609,7 +5611,7 @@ function spFriendsUI(T,btn,row){ if(accSess()||!spFriends().length){ return socF
 
 // ================= ACCOUNTS + ONLINE SAVE (v0.17, Supabase) =================
 const SB_URL='https://gejiykeryedfcwrkwvra.supabase.co', SB_KEY='sb_publishable_oIWAWVh7ecffwyG0nSPNkw_NXrFM9jG';
-const ACC_SKIP={tr2_pid:1,tr2_cloud_t:1,tr2_gamelink:1,tr_sb:1,tr_friends:1,tr_sb_t:1,tr_borrow:1,tr_vq:1,tr_payref:1,tr_walrun:1,tr_seenv:1,tr_run3d:1,tr2_calm:1,tr_asked:1,tr_askedlink:1,tr2_gamelink_ask:1};
+const ACC_SKIP={tr2_pid:1,tr2_cloud_t:1,tr2_gamelink:1,tr_sb:1,tr_friends:1,tr_sb_t:1,tr_guest_stash:1,tr_acc_uid:1,tr_borrow:1,tr_vq:1,tr_payref:1,tr_walrun:1,tr_seenv:1,tr_run3d:1,tr2_calm:1,tr_asked:1,tr_askedlink:1,tr2_gamelink_ask:1};
 let accTimer=0, accApplying=false, accState='';
 function accSess(){ try{ return JSON.parse(localStorage.getItem('tr_sb')||'null'); }catch(e){ return null; } }
 function accSet(s){ try{ if(s) localStorage.setItem('tr_sb',JSON.stringify(s)); else localStorage.removeItem('tr_sb'); }catch(e){} }
@@ -5622,10 +5624,25 @@ function accDirty(k){ if(accApplying||!accSess()||ACC_SKIP[k]||NOSYNC[k]) return
 async function accPush(){ clearTimeout(accTimer); accTimer=0; const s=accSess(); if(!s) return false; const tok=await accToken(); if(!tok){ accState='err'; accUi(); return false; }
   try{ const body={user_id:s.uid,data:accCollect(),updated_at:new Date().toISOString()}; const r=await accFetch('/rest/v1/saves?on_conflict=user_id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(body)},tok); if(!r.ok) throw new Error('http'+r.status); accState='ok'; try{ localStorage.setItem('tr_sb_t',String(Date.now())); }catch(e){} accUi(); return true; }catch(e){ accState='err'; accUi(); return false; } }
 async function accPull(){ const tok=await accToken(); if(!tok) return undefined; try{ const r=await accFetch('/rest/v1/saves?select=data,updated_at',{method:'GET'},tok); if(!r.ok) throw new Error('http'); const j=await r.json(); return j.length?j[0].data:null; }catch(e){ return undefined; } }
-async function accSync(first){ const rem=await accPull(); if(rem===undefined){ accState='err'; accUi(); return; }
+function accWipe(){ try{ Object.keys(accCollect()).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
+function accOwner(){ try{ return localStorage.getItem('tr_acc_uid')||''; }catch(e){ return ''; } }
+function accSetOwner(u){ try{ if(u) localStorage.setItem('tr_acc_uid',u); else localStorage.removeItem('tr_acc_uid'); }catch(e){} }
+async function accSignOut(){ try{ await accPush(); }catch(e){} const g=(function(){ try{ return JSON.parse(localStorage.getItem('tr_guest_stash')||'null'); }catch(e){ return null; } })();
+  accSet(null); accState=''; accWipe(); accSetOwner(''); if(g){ accApply(g); try{ localStorage.removeItem('tr_guest_stash'); }catch(e){} } location.reload(); }
+async function accSwitchIn(s){ /* first sign-in on this phone: keep every account separate */
+  const prev=accOwner(); const local=accCollect(); const hadLocal=progressOf(local)>0;
+  if(!prev && hadLocal){ try{ localStorage.setItem('tr_guest_stash',JSON.stringify(local)); }catch(e){} }
+  const stash=(function(){ try{ return JSON.parse(localStorage.getItem('tr_guest_stash')||'null'); }catch(e){ return null; } })();
+  const rem=await accPull();
+  if(rem===undefined){ accSet(null); accState=''; accUi(); try{ if(stash&&!prev){ accWipe(); accApply(stash); localStorage.removeItem('tr_guest_stash'); } }catch(e){} accMsg&&0; alert('Could not reach the server, so you were not signed in. Check your internet and try again.'); location.reload(); return; }
+  accWipe(); accSetOwner(s.uid);
+  if(rem&&Object.keys(rem).length){ accApply(rem); accState='ok'; location.reload(); return; }
+  if(stash&&progressOf(stash)>0&&confirm('This is a new account. Upload the progress from this phone (played without an account) to it?\n\nOK = yes, upload it. Cancel = start this account fresh (your phone progress is kept for when you sign out).')){ accApply(stash); localStorage.removeItem('tr_guest_stash'); }
+  await accPush(); location.reload(); }
+async function accSync(first){ if(first){ return accSwitchIn(accSess()); } const cs=accSess(); if(cs&&!accOwner()){ accSetOwner(cs.uid); } else if(cs&&accOwner()!==cs.uid){ return accSwitchIn(cs); } const rem=await accPull(); if(rem===undefined){ accState='err'; accUi(); return; }
   if(rem===null||!Object.keys(rem).length){ await accPush(); return; }
   const lp=progressOf(accCollect()), rp=progressOf(rem);
-  if(rp>lp||lp===0){ if(lp===0||!first||confirm('Your online save is further along than this phone. Use the online save?')){ accApply(rem); accState='ok'; location.reload(); return; } }
+  if(rp>lp||lp===0){ if(lp===0||!first||confirm('Your online save is further along than this phone. Use the online save?')){ accWipe(); accApply(rem); accState='ok'; location.reload(); return; } }
   else if(first&&rp<lp){ if(!confirm('This phone has more progress than your online save. OK = keep this phone\'s progress and upload it. Cancel = use the online save instead.')){ accApply(rem); location.reload(); return; } }
   await accPush(); }
 function accUi(){ const el=$('acctInfo'); const s=accSess(); if(el) el.textContent=s?('Signed in as '+s.email+(accState==='err'?' - offline right now, will retry.':' - online save is on.')):'Not signed in. Create a free account to keep your progress safe and play on any phone.'; const b=$('acctBtn'); if(b) b.textContent=s?'Account (signed in)':'Sign in / Create account'; }
@@ -5638,9 +5655,10 @@ async function accAuth(mode,email,pw){ if(!/^\S+@\S+\.\S+$/.test(email)) return 
 async function accForgot(email){ if(!/^\S+@\S+\.\S+$/.test(email)) return accMsg('Type your email first.',1); try{ const r=await accFetch('/auth/v1/recover',{method:'POST',body:JSON.stringify({email:email})}); accMsg(r.ok?'Reset email sent. Open the link on this device.':'Could not send the email.',!r.ok); }catch(e){ accMsg('No internet connection.',1); } }
 function accOpen(){ let o=$('accOv'); if(o) o.remove(); o=document.createElement('div'); o.id='accOv'; o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,8,30,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;color:#fff';
   const s=accSess(); const inp='width:260px;max-width:86vw;padding:12px;border-radius:12px;border:2px solid #6b5bd6;background:#1b1650;color:#fff;font-size:16px';
-  if(s){ o.innerHTML='<div style="font-size:22px;font-weight:900">Your account</div><p class="fine" style="margin:0">'+s.email+'</p><p class="fine" style="max-width:300px;margin:0">Your pets, coins, home and progress are saved online. Sign in on any phone to continue.</p><button class="primary" id="accSync">Save now</button><button class="secondary" id="accOut">Sign out</button><button class="secondary" id="accX">Close</button><p id="accMsg" class="fine" style="margin:0"></p>'; document.body.appendChild(o);
+  if(s){ o.innerHTML='<div style="font-size:22px;font-weight:900">Your account</div><p class="fine" style="margin:0">'+s.email+'</p><p class="fine" style="max-width:300px;margin:0">Your pets, coins, home and progress are saved online. Sign in on any phone to continue.</p><button class="primary" id="accSync">Save now</button><button class="secondary" id="accOut">Sign out</button><button class="secondary" id="accDel" style="opacity:.8">Delete my account</button><button class="secondary" id="accX">Close</button><p id="accMsg" class="fine" style="margin:0"></p>'; document.body.appendChild(o);
     $('accSync').onclick=async()=>{ accMsg('Saving...'); const ok=await accPush(); accMsg(ok?'Saved online.':'Could not save. Check your internet.',!ok); };
-    $('accOut').onclick=async()=>{ await accPush(); accSet(null); accState=''; accUi(); o.remove(); }; }
+    $('accDel').onclick=async()=>{ const t=window.prompt('This permanently deletes your account, coins, pets, friends and scores from our server. It cannot be undone.\n\nType DELETE to confirm.'); if(t!=='DELETE'){ accMsg('Nothing was deleted.'); return; } accMsg('Deleting...'); try{ const j=await sbq('/rest/v1/rpc/delete_my_account',{method:'POST',body:'{}'}); if(j&&j.ok){ accSet(null); accState=''; accWipe(); accSetOwner(''); accUi(); o.remove(); try{ socToast('Your account and online data were deleted.'); }catch(e){} } else accMsg('Could not delete. Try again.',true); }catch(e){ accMsg('Could not delete. Check your internet and try again.',true); } };
+    $('accOut').onclick=async()=>{ accMsg('Signing out...'); await accSignOut(); }; }
   else { o.innerHTML='<div style="font-size:22px;font-weight:900">Online account</div><p class="fine" style="max-width:300px;margin:0">Save your pets and progress online and play on any phone. Playing without an account still works.</p><input id="accEm" type="email" placeholder="Email" autocomplete="email" style="'+inp+'"><input id="accPw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" style="'+inp+'"><div style="display:flex;gap:8px"><button class="primary" id="accIn">Sign in</button><button class="secondary" id="accUp">Create account</button></div><button class="secondary" id="accFg">Forgot password</button><button class="secondary" id="accX">Close</button><p id="accMsg" class="fine" style="margin:0;max-width:300px"></p>'; document.body.appendChild(o);
     $('accIn').onclick=()=>accAuth('in',$('accEm').value.trim(),$('accPw').value); $('accUp').onclick=()=>accAuth('up',$('accEm').value.trim(),$('accPw').value); $('accFg').onclick=()=>accForgot($('accEm').value.trim()); }
   $('accX').onclick=()=>o.remove(); }
@@ -6148,7 +6166,7 @@ function settings(){ const ov=el('div','v25ov'); ov.id='v25set'; const c=el('div
  function sync(){ try{ refreshMenu(); }catch(e){} bs.forEach(q=>{ q.b.textContent=lab(q.id); }); }
  ids.forEach(id=>{ const o=$(id); if(!o||o.style.display==='none') return; const b=el('button','v25btn blue small',esc(lab(id))); bs.push({id:id,b:b});
   b.onclick=()=>{ if(id==='codeBtn'||id==='installBtn'){ ov.remove(); o.click(); return; } if(id==='musicBtn'){ ov.remove(); o.click(); return; } o.click(); setTimeout(sync,30); setTimeout(sync,200); }; c.appendChild(b); });
- sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.33.1')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
+ sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.34.2')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
 // ---- background: the pet's own 3D world with pets walking about ----
 let hubOn=false, last=0, ctx=cv.getContext('2d');
 function showHub(on){ if(on===hubOn) return; hubOn=on; document.body.classList.toggle('hub25on',on); if(on){ sync(); requestAnimationFrame(loop); } }
