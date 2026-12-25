@@ -542,7 +542,7 @@ html[data-theme="bright"] body .screen:not(#menu):not(#game){background:radial-g
 
 <div class="screen" id="menu">
   <h1>TAP <span>RUSH</span></h1>
-  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.36.1</small></p>
+  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.37.0</small></p>
   <div id="teaser"></div><div id="wishCard" style="display:none"></div><button class="socBtn socHero">Friends & Ranks</button>
   <button class="chal" id="chalBtn" style="display:none">ACCEPT CHALLENGE<small id="chalInfo"></small></button>
   <div class="durrow" id="durRow">
@@ -1200,16 +1200,25 @@ const GLBT={"dog":[0.791,0.226,0.0,0.644,0.443,0.485,1.049,0.239,0.966,0.197,0.7
    jungle:{top:[.3,.85,.32],top2:[.4,1.0,.4],side:[.4,.3,.2],water:[.15,.72,.68],deco:'jtree'},
    space:{top:[.55,.45,1.0],top2:[.75,.6,1.3],side:[.25,.2,.5],water:null,deco:'crystal'}};
   function vhash(i,k){ const v=Math.sin(i*127.1+k*311.7)*43758.5453; return v-Math.floor(v); }
-  function vista(sc,R,t){ const w=R.world||'cozy'; const pal=VPAL[w]; if(!pal) return;
-    const zi=R.zones||[]; const X=Math.max(E*1.8+.6,(zi.length||R.wild)?zoneExt(zi,E)+(R.wild?10.7:0)+1.2:0)+1.2;
-    const dim=1-.55*NIGHT, dc=c=>[c[0]*dim,c[1]*dim,c[2]*dim];
-    const top=dc(pal.top), top2=dc(pal.top2), side=dc(pal.side), isl=[];
-    if(pal.water){ const wc=dc([pal.water[0]*1.5,pal.water[1]*1.45,pal.water[2]*1.4]); cyl(sc,0,-1.72,0,120,.2,wc,'soft'); cyl(sc,0,-1.5,0,E*1.9+.8,.02,[2.2*dim,2.3*dim,2.4*dim],'soft'); }
-    const N=28;
+  function vlay(w,E,zi,wild){ const pal=VPAL[w]; if(!pal) return null; const X=Math.max(E*1.8+.6,(zi.length||wild)?zoneExt(zi,E)+(wild?10.7:0)+1.2:0)+1.2, isl=[], roads=[]; const N=28;
     for(let i=0;i<N;i++){ const a=i*2.399+.55, r=X+.9+(i%6)*1.9+i*.33, s=1.3+vhash(i,1)*1.5+(i===4?1.3:0); isl.push({x:Math.cos(a)*r,z:Math.sin(a)*r,s:s,i:i,a:a}); }
-    // path stones joining the islands
-    const path=dc([1.6,1.3,.45]); for(let i=0;i<isl.length-1;i++){ const A=isl[i], B=isl[i+1], d=Math.hypot(B.x-A.x,B.z-A.z); if(d>17) continue; const n=Math.floor(d/.7); for(let k=1;k<n;k++){ const f=k/n, x=A.x+(B.x-A.x)*f+Math.sin(f*6.28+i)*.5, z=A.z+(B.z-A.z)*f; boxS(sc,x,.02+Math.sin(t*.8+i+k*.3)*.02,z,.3,.05,.3,path,'soft'); } }
-    isl.forEach(o=>{ const i=o.i, s=o.s, by=Math.sin(t*.8+i*1.7)*.07; sc.push(o.x,by,o.z);
+    const pr=[]; for(let i=0;i<isl.length;i++) for(let j=i+1;j<isl.length;j++){ const d=Math.hypot(isl[j].x-isl[i].x,isl[j].z-isl[i].z); if(d<26) pr.push([d,i,j]); } pr.sort((u,v)=>u[0]-v[0]);
+    const uf=isl.map((_,i)=>i), fd=i=>{ while(uf[i]!==i){ uf[i]=uf[uf[i]]; i=uf[i]; } return i; }, deg=isl.map(()=>0); const add=(i,j)=>{ const A=isl[i], B=isl[j], d=Math.hypot(B.x-A.x,B.z-A.z), ux=(B.x-A.x)/d, uz=(B.z-A.z)/d; roads.push({i:i,j:j,a:[A.x+ux*A.s*.55,A.z+uz*A.s*.55],b:[B.x-ux*B.s*.55,B.z-uz*B.s*.55]}); deg[i]++; deg[j]++; };
+    pr.forEach(q=>{ const i=q[1], j=q[2]; if(fd(i)!==fd(j)){ uf[fd(i)]=fd(j); add(i,j); } else if(q[0]<6.2&&deg[i]<3&&deg[j]<3){ add(i,j); } });
+    const best={}; isl.forEach((o,i)=>{ const sec=Math.floor(((Math.atan2(o.z,o.x)+Math.PI)/(2*Math.PI))*5)%5, d=Math.hypot(o.x,o.z); if(!best[sec]||d<best[sec][0]) best[sec]=[d,i]; });
+    Object.keys(best).forEach(k=>{ const i=best[k][1], B=isl[i], d=Math.hypot(B.x,B.z), ux=B.x/d, uz=B.z/d, r0=E*1.25; roads.push({i:-1,j:i,a:[ux*r0,uz*r0],b:[B.x-ux*B.s*.55,B.z-uz*B.s*.55]}); });
+    return {pal:pal,X:X,isl:isl,roads:roads}; }
+  function vista(sc,R,t){ const w=R.world||'cozy'; const L=vlay(w,E,R.zones||[],R.wild); if(!L) return; const pal=L.pal, isl=L.isl;
+    const dim=1-.55*NIGHT, dc=c=>[c[0]*dim,c[1]*dim,c[2]*dim], X=L.X;
+    const top=dc(pal.top), top2=dc(pal.top2), side=dc(pal.side);
+    if(pal.water){ const wc=dc([pal.water[0]*1.5,pal.water[1]*1.45,pal.water[2]*1.4]); cyl(sc,0,-1.72,0,700,.2,wc,'soft'); cyl(sc,0,-1.5,0,E*1.9+.8,.02,[2.2*dim,2.3*dim,2.4*dim],'soft'); }
+    // roads + bridges joining the islands (and the home plot)
+    const roadC=dc([1.55,1.25,.45]), edgeC=dc([.55,.38,.2]), railC=dc([1.2,1.05,.8]);
+    const road=(ax,az,bx,bz)=>{ const dx=bx-ax, dz=bz-az, d=Math.hypot(dx,dz); if(d<.5) return; const ang=Math.atan2(dx,dz), mx=(ax+bx)/2, mz=(az+bz)/2;
+      sc.part('q',mx,.045,mz,.42,.035,d/2,edgeC,edgeC,'wood',0,ang,0); sc.part('q',mx,.085,mz,.3,.035,d/2,roadC,roadC,'soft',0,ang,0);
+      const nx=Math.cos(ang), nz=-Math.sin(ang); [-1,1].forEach(sd=>{ sc.part('q',mx+nx*.4*sd,.28,mz+nz*.4*sd,.03,.03,d/2,railC,railC,'wood',0,ang,0); }); const n=Math.max(2,Math.floor(d/2.2)); for(let k=0;k<=n;k++){ const f=k/n, px=ax+dx*f, pz=az+dz*f; [-1,1].forEach(sd=>{ sc.part('y',px+nx*.4*sd,.17,pz+nz*.4*sd,.04,.14,.04,edgeC,edgeC,'wood'); }); if(pal.water&&k%3===0) sc.part('y',px,-.8,pz,.07,.8,.07,edgeC,edgeC,'wood'); } };
+    L.roads.forEach(r=>road(r.a[0],r.a[1],r.b[0],r.b[1]));
+    isl.forEach(o=>{ const i=o.i, s=o.s, by=0; sc.push(o.x,by,o.z);
       if(pal.water) cyl(sc,0,-1.49-by,0,s+.7,.03,[2.2*dim,2.3*dim,2.4*dim],'soft');
       cyl(sc,0,-.95,0,s,.95,side,'soft'); cyl(sc,0,.02,0,s+.1,.07,dc([pal.top[0]*1.12,pal.top[1]*1.12,pal.top[2]*1.12]),'soft'); cyl(sc,0,.1,0,s*.97,.06,top,'soft');
       if(s>1.9){ cyl(sc,0,.3,0,s*.62,.14,top2,'soft'); cyl(sc,0,.18,0,s*.64,.05,side,'soft'); }
@@ -1621,7 +1630,7 @@ Object.assign(FURN,FX_NEW);
     return {parts:sc.parts,pets:pets,cam:{sky:[.12,.2,.35],yaw:0,pitch:.95,dist:dist,tx:0,ty:0,tz:0}}; }
   function room(R){ if(!ok&&!init()) return null; E=LANDE[R.land||0]; NIGHT=Math.max(0,Math.min(1,R.night||0)); DAYV=[1-.66*NIGHT,1-.6*NIGHT,1-.32*NIGHT]; const LK=E/3.4, size=Math.min(SZ,R.size||SZ), t=R.t||0, yaw=R.yaw===undefined?-.6:R.yaw, pitch=R.pitch===undefined?.62:R.pitch, zi=R.zones||[], xe=zoneExt(zi,E)+(R.wild?10.7:0), ext=(zi.length||R.wild)?Math.max((xe+E)/2,5.8)/E:1, dist=(R.dist||(((R.world||'cozy')==='cozy'?17.5:29)*Math.pow(LK,.85)*Math.pow(ext,.8)))/(R.zoom||1), ty=R.ty===undefined?-.55:R.ty, tx=R.tx!==undefined?R.tx:((zi.length||R.wild)?(xe-E)/2:0), tz=R.tz||0;
     const sk0=(WORLD[R.world||'cozy']||WORLD.cozy).sky, sk=R.world==='space'?sk0:[sk0[0]+(.03-sk0[0])*NIGHT,sk0[1]+(.05-sk0[1])*NIGHT,sk0[2]+(.14-sk0[2])*NIGHT]; gl.viewport(0,0,size,size); gl.scissor(0,0,size,size); gl.enable(gl.SCISSOR_TEST); gl.clearColor(sk[0],sk[1],sk[2],1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    const view=mul(mul(mul(T(0,ty,-dist),RX(pitch)),RY(yaw)),T(-tx,0,-tz)), vp=mul(persp(.62,1,.5,200),view); const cm=mul(RY(-yaw),RX(-pitch)), cv=[cm[4]*-ty+cm[8]*dist+tx,cm[5]*-ty+cm[9]*dist,cm[6]*-ty+cm[10]*dist+tz];
+    const view=mul(mul(mul(T(0,ty,-dist),RX(pitch)),RY(yaw)),T(-tx,0,-tz)), vp=mul(persp(.62,1,1.5,900),view); const cm=mul(RY(-yaw),RX(-pitch)), cv=[cm[4]*-ty+cm[8]*dist+tx,cm[5]*-ty+cm[9]*dist,cm[6]*-ty+cm[10]*dist+tz];
     const parts=roomParts(R,t), pets=[]; const sh=Scene(); (R.pets||[]).forEach(q=>{ const s0=q.s||1.3, W=mul(mul(T(q.x,q.y||0,q.z),RY(q.face||0)),S(s0,s0,s0)); cyl(sh,q.x,.005,q.z,.72*s0/1.3,.012,[.0,.0,.0],'dark'); let pr=glbPrep(q.spec,q.act,t,W); if(!pr){ const ps=build(q.spec,q.act,t); ps.forEach(p=>{ p.m=mul(W,p.m); }); pr={gm:null,parts:ps}; } pets.push(pr); });
     gl.useProgram(prog); gl.uniform3fv(U.uDay,DAYV); gl.uniformMatrix4fv(U.uVP,false,new Float32Array(vp)); gl.uniform3f(U.uCam,cv[0],cv[1],cv[2]); drawParts(parts.concat(sh.parts),{},[.35,.25,.15],{}); 
     pets.forEach(pr=>{ drawParts(pr.parts,{},[.35,.25,.15],{}); });
@@ -1654,7 +1663,7 @@ Object.assign(FURN,FX_NEW);
     return {canvas:cvs,size:size};
   }
   function preload(names){ let i=0; const nx=()=>{ while(i<names.length&&(glbReady(names[i])||!GLBT[names[i]])) i++; if(i>=names.length) return; const n=names[i++]; glbWant(n); const w=()=>{ const m=GM[n]; if(m&&m.st>=2) setTimeout(nx,60); else setTimeout(w,80); }; w(); }; nx(); }
-  return {mini:mini,glbNames:()=>Object.keys(GLBT),run:run,room:room,zoneRects:zoneRects,zoneExt:zoneExt,setZS:v=>{ ZS=v; },wildC:(ids,Ev)=>zoneExt(ids,Ev||E)+.3+5.2,ZSZ:ZSZ,setSize:setSize,zoneList:zoneList,LANDE:LANDE,projPt:projPt,rayFloor:rayFloor,FURNIDS:Object.keys(FURN),preload:preload,ready:glbReady,pending:glbPending,render:render,get ok(){ if(!ok&&gl===null&&cvs===null) init(); return ok; },init:init,get SZ(){ return SZ; }};
+  return {mini:mini,glbNames:()=>Object.keys(GLBT),run:run,room:room,vlayout:(R)=>{ E=LANDE[R.land||0]; return vlay(R.world||'cozy',E,R.zones||[],R.wild); },zoneRects:zoneRects,zoneExt:zoneExt,setZS:v=>{ ZS=v; },wildC:(ids,Ev)=>zoneExt(ids,Ev||E)+.3+5.2,ZSZ:ZSZ,setSize:setSize,zoneList:zoneList,LANDE:LANDE,projPt:projPt,rayFloor:rayFloor,FURNIDS:Object.keys(FURN),preload:preload,ready:glbReady,pending:glbPending,render:render,get ok(){ if(!ok&&gl===null&&cvs===null) init(); return ok; },init:init,get SZ(){ return SZ; }};
 })();
 
 </script>
@@ -5350,20 +5359,39 @@ function homeRide(forO){ const z=homeZone('car'); if(!z) return; const o=forO||h
 function homeDig(sp,forO){ if(sp.busy) return; const o=forO||homeNearest(sp.x,sp.z,true); if(!o) return homeMsgBusy(); sp.busy=true; homeAssign(o,[{x:sp.x,z:sp.z-.45,f:0,act:'eat',dur:2.6,dig:1,after:q=>digReward(q,sp)}],'dig'); homeRender(o.p.name+' starts digging...'); }
 function digReward(o,sp){ const H=homeData(); H.dig.spots=H.dig.spots.filter(q=>q!==sp); if(sp.zk){ H.dig.zd=H.dig.zd||{}; H.dig.zd[sp.zk]=1; } else H.dig.done++; let c=Math.max(2,Math.round((3+R_()*6)*(1+.08*(homeLevel()-1)))); const big=!!(sp.zk&&sp.zk.indexOf(':wild')>0&&R_()<.15); if(big) c*=3; coins+=c; saveProg(); try{ petXpAdd(o.p,2); }catch(_){} hFx.push({k:'chest',x:sp.x,z:sp.z,b:hT,life:2.4}); homeEmo(o,[1,.85,.2]); invSave(); homeJoy(4); homeRender((big?'BIG CHEST! ':'Treasure! ')+o.p.name+' dug up '+c+' coins. '+Math.max(0,H.dig.spots.length)+' left today.'); }
 function homeCall(o,x,z){ homeAssign(o,[{x:x,z:z,act:'idle',dur:2.2}],'call'); hFx.push({k:'ring',x:x,z:z,b:hT,life:.9}); }
+
+// ===== v0.37 pets walk the islands =====
+let VLc=null, VLk='';
+function homeVL(){ const H=homeData(); if(!H||H.world==='cozy'||!PET3D.vlayout) return null; const k=H.world+'|'+H.land+'|'+homeZn().join(',')+'|'+homeWild(); if(k!==VLk){ VLk=k; try{ VLc=PET3D.vlayout({world:H.world,land:H.land,zones:homeZn(),wild:homeWild()}); }catch(e){ VLc=null; } } return VLc; }
+function segD(px,pz,a,b){ const dx=b[0]-a[0], dz=b[1]-a[1], l2=dx*dx+dz*dz||1; let u=((px-a[0])*dx+(pz-a[1])*dz)/l2; u=Math.max(0,Math.min(1,u)); const qx=a[0]+dx*u, qz=a[1]+dz*u; return [Math.hypot(px-qx,pz-qz),qx,qz]; }
+function rSeg(r){ return r.i===-1?[[r.a[0]*.5,r.a[1]*.5],r.b]:[r.a,r.b]; }
+function homeIslAt(x,z){ const L=homeVL(); if(!L) return -1; for(let i=0;i<L.isl.length;i++){ const o=L.isl[i]; if(Math.hypot(x-o.x,z-o.z)<=o.s*.95) return i; } return -1; }
+function homeGY(x,z){ const L=homeVL(); if(!L) return 0; const E=homeE(); if(Math.abs(x)<=E+.05&&Math.abs(z)<=E+.05) return 0; const i=homeIslAt(x,z); if(i>=0){ const o=L.isl[i]; return (o.s>1.9&&Math.hypot(x-o.x,z-o.z)<o.s*.6)?.44:.17; } for(let k=0;k<L.roads.length;k++){ const r=L.roads[k]; if(segD(x,z,r.a,r.b)[0]<=.36) return .12; } return 0; }
+function homeVWalk(x,z){ const L=homeVL(); if(!L) return false; if(homeIslAt(x,z)>=0) return true; for(let k=0;k<L.roads.length;k++){ const r=L.roads[k]; { const q=rSeg(r); if(segD(x,z,q[0],q[1])[0]<=.34) return true; } } return false; }
+function homeVSnap(x,z){ const L=homeVL(); if(!L) return null; let b=null, bd=1e9; L.isl.forEach(o=>{ const d=Math.hypot(x-o.x,z-o.z), dd=Math.max(0,d-o.s*.9); if(dd<bd){ bd=dd; const k=d>o.s*.9?o.s*.9/d:1; b=[o.x+(x-o.x)*k,o.z+(z-o.z)*k]; } }); L.roads.forEach(r=>{ const sg=rSeg(r), q=segD(x,z,sg[0],sg[1]); if(q[0]<bd){ bd=q[0]; b=[q[1],q[2]]; } }); return {p:b,d:bd}; }
+function homeIslBFS(){ const L=homeVL(); if(!L) return null; const adj={}; L.roads.forEach((r,k)=>{ (adj[r.i]=adj[r.i]||[]).push([r.j,k,1]); (adj[r.j]=adj[r.j]||[]).push([r.i,k,0]); }); const prev={}; prev[-1]=null; const q=[-1]; while(q.length){ const u=q.shift(); (adj[u]||[]).forEach(e=>{ if(!(e[0] in prev)){ prev[e[0]]=[u,e[1],e[2]]; q.push(e[0]); } }); } return prev; }
+function homeIslSteps(ti){ const L=homeVL(); if(!L) return null; const prev=homeIslBFS(); if(!(ti in prev)) return null;
+  const ed=[]; for(let v=ti; prev[v]; v=prev[v][0]) ed.unshift(prev[v]); const out=[], sp=2.3;
+  ed.forEach(e=>{ const r=L.roads[e[1]], a=e[2]?r.a:r.b, b=e[2]?r.b:r.a; out.push({x:a[0],z:a[1],act:'run',dur:0,sp:sp}); out.push({x:b[0],z:b[1],act:'run',dur:0,sp:sp}); });
+  const is=L.isl[ti]; for(let k=0;k<3;k++){ const an=R_()*6.283, rr=R_()*is.s*.55; out.push({x:is.x+Math.cos(an)*rr,z:is.z+Math.sin(an)*rr,act:k===2?'cheer':'run',dur:k===2?2.6:0,sp:1.5}); }
+  ed.slice().reverse().forEach(e=>{ const r=L.roads[e[1]], a=e[2]?r.b:r.a, b=e[2]?r.a:r.b; out.push({x:a[0],z:a[1],act:'run',dur:0,sp:sp}); out.push({x:b[0],z:b[1],act:'run',dur:0,sp:sp}); });
+  const E=homeE(); out.push({x:(R_()*2-1)*E*.5,z:(R_()*2-1)*E*.5,act:'idle',dur:0,sp:sp}); return out; }
+function homeIslTrip(o,ti){ const L=homeVL(); if(!L||o.p.sleep||o.p.friend) return false; if(homeAreaOf(o.x,o.z)!==-1) return false; if(hPets.filter(w=>w.kind==='isl').length>=2) return false; if(ti===undefined||ti<0){ const pv=homeIslBFS(), ks=Object.keys(pv).map(Number).filter(k=>k>=0); if(!ks.length) return false; ti=ks[Math.floor(R_()*ks.length)]; } const st=homeIslSteps(ti); if(!st) return false; o.steps=st; o.si=0; o.kind='isl'; o.ride=null; o.vk=VLk; o.isl=ti; return true; }
 function homeStep(dt,t){ hT=t; const H=homeData(), E=homeE(), z=PET3D.zoneList(H.land);
-  hPets.forEach(o=>{ o.cheerT=Math.max(0,o.cheerT-dt); const p=o.p;
+  hPets.forEach(o=>{ o.cheerT=Math.max(0,o.cheerT-dt); const p=o.p; if(o.kind==='isl'&&(!homeVL()||o.vk!==VLk)){ o.steps=null; o.kind=''; o.x=-2; o.z=1.5; o.y=0; o.wait=1; } if(p.sleep&&homeAreaOf(o.x,o.z)===-2&&homeVWalk(o.x,o.z)){ o.steps=null; o.kind=''; o.x=-2; o.z=1.5; o.y=0; }
     if(p===petActive()&&performance.now()<petActUntil){ o.act=petActName||'idle'; o.y+=(0-o.y)*Math.min(1,dt*5); return; }
     if(p.sleep){ if(o.kind!=='sleep'){ const bed=H.items.find(q=>q.id==='bed'); homeAssign(o,bed?[(function(){ const q=USEDEF.bed(bed)[0]; q.dur=1e9; return q; })()]:[{x:o.x,z:o.z,act:'sleep',dur:1e9}],'sleep'); } }
     else if(o.kind==='sleep'){ o.steps=null; o.kind=''; o.wait=.5; }
     if(o.cheerT>0){ o.act='cheer'; return; }
-    if(hMode==='walk'&&p===petActive()&&!o.steps&&!o.ride&&curScr()==='homeScreen'){ const jx=hJoy.x, jy=hJoy.y, m=Math.hypot(jx,jy); o.y+=(0-o.y)*Math.min(1,dt*6); if(m>.12){ const yw=hYaw, c=Math.cos(yw), sn=Math.sin(yw), dx=jx*c+jy*sn, dz=jx*sn-jy*c, d=Math.hypot(dx,dz)||1, sp=3.4*Math.min(1,m)*dt, L=homeE()-.4; { const nx=o.x+dx/d*sp, nz=o.z+dz/d*sp; if(homeWalkable(nx,nz)){ o.x=nx; o.z=nz; } else if(homeWalkable(nx,o.z)) o.x=nx; else if(homeWalkable(o.x,nz)) o.z=nz; } let df=Math.atan2(dx,dz)-o.face; df=Math.atan2(Math.sin(df),Math.cos(df)); o.face+=df*Math.min(1,dt*10); o.act='run'; } else o.act='idle'; o.wait=1; return; }
+    if(hMode==='walk'&&p===petActive()&&!o.steps&&!o.ride&&curScr()==='homeScreen'){ const jx=hJoy.x, jy=hJoy.y, m=Math.hypot(jx,jy); o.y+=(homeGY(o.x,o.z)-o.y)*Math.min(1,dt*6); if(m>.12){ const yw=hYaw, c=Math.cos(yw), sn=Math.sin(yw), dx=jx*c+jy*sn, dz=jx*sn-jy*c, d=Math.hypot(dx,dz)||1, sp=3.4*Math.min(1,m)*dt, L=homeE()-.4; { const nx=o.x+dx/d*sp, nz=o.z+dz/d*sp; if(homeWalkable(nx,nz)){ o.x=nx; o.z=nz; } else if(homeWalkable(nx,o.z)) o.x=nx; else if(homeWalkable(o.x,nz)) o.z=nz; } let df=Math.atan2(dx,dz)-o.face; df=Math.atan2(Math.sin(df),Math.cos(df)); o.face+=df*Math.min(1,dt*10); o.act='run'; } else o.act='idle'; o.wait=1; return; }
     if(o.ride){ const r=o.ride, a=t*.7, c=r.z; o.x=c.x+Math.cos(a)*1.15; o.z=c.z+Math.sin(a)*1.15; o.y=.95+.25*Math.sin(t*2.2); o.face=a+PI/2; o.act='idle'; if(t-r.b>r.dur){ o.ride=null; o.steps=null; o.kind=''; o.x=c.x+1.9; o.z=c.z+.3; o.y=0; o.wait=1; } return; }
     if(o.steps){ const s=o.steps[o.si]; if(!s){ o.steps=null; o.kind=o.kind==='sleep'?'':''; o.wait=1+R_()*2.5; return; }
-      const dx=s.x-o.x, dz=s.z-o.z, d=Math.hypot(dx,dz); o.y+=((s.y||0)-o.y)*Math.min(1,dt*5);
+      const dx=s.x-o.x, dz=s.z-o.z, d=Math.hypot(dx,dz); o.y+=((s.y!==undefined?s.y:homeGY(o.x,o.z))-o.y)*Math.min(1,dt*5);
       if(d>.1){ o.act='run'; const sp=(s.sp||1.1)*dt; o.x+=dx/d*Math.min(sp,d); o.z+=dz/d*Math.min(sp,d); let df=Math.atan2(dx,dz)-o.face; df=Math.atan2(Math.sin(df),Math.cos(df)); o.face+=df*Math.min(1,dt*7); }
       else { o.act=s.act||'idle'; if(s.f!==undefined){ let df=s.f-o.face; df=Math.atan2(Math.sin(df),Math.cos(df)); o.face+=df*Math.min(1,dt*5); } if(s.dig&&!s.fx){ s.fx=1; hFx.push({k:'dirt',x:s.x,z:s.z+.45,b:t,life:s.dur}); } if(s.d===undefined) s.d=s.dur; s.d-=dt; if(s.d<=0){ o.si++; if(s.after) s.after(o); } }
       return; }
-    o.y+=(0-o.y)*Math.min(1,dt*5); o.act='idle'; o.wait-=dt; if(o.wait>0) return;
+    o.y+=(homeGY(o.x,o.z)-o.y)*Math.min(1,dt*5); o.act='idle'; o.wait-=dt; if(o.wait>0) return;
+    { if(!o.p.friend&&hMode!=='deco'&&homeVL()&&homeAreaOf(o.x,o.z)===-1&&R_()<.16&&homeIslTrip(o)){ homeEmo(o,[.6,.9,1]); return; } }
     if(o.p.friend&&R_()<.35){ const mine=hPets.filter(w=>!w.p.friend&&!w.p.sleep&&!w.steps&&!w.ride); if(mine.length){ const m=mine[Math.floor(R_()*mine.length)]; const ax=m.x+.7, az=m.z+.3; homeAssign(o,[{x:ax,z:az,act:'cheer',dur:6,f:m.face+PI}],'play'); homeAssign(m,[{x:m.x,z:m.z,act:'cheer',dur:6,f:o.face}],'play'); homeEmo(o,[1,.5,.8]); homeEmo(m,[1,.5,.8]); try{ spPlaydate(o.p); }catch(e){} return; } }
     { const wr=homeWR(); if(wr&&R_()<.35){ const sp=H.dig.spots.find(s=>s.zk&&s.zk.indexOf(':wild')>0&&!s.busy); if(sp&&R_()<.6){ homeDig(sp,o); return; } homeExplore(o); return; } }
     { const fq=homeZR().find(q=>q.id==='field'); if(fq&&!o.p.friend&&o.p.hun<50&&R_()<.75&&!hPets.some(w=>w!==o&&w.kind==='z:field')){ homeAssign(o,zact('field',fq,o),'z:field'); homeEmo(o,[.6,.9,1]); return; } }
@@ -5394,7 +5422,7 @@ function hTap(nx,ny){ const H=homeData(), hit=hPickAll(hVP,nx,ny);
     if(hit&&hit.k==='mound'){ homeDig(hit.s); return; }
     if(hit&&hit.k==='item'){ if(HWALL[hit.id]) return homeRender('That hangs on the wall. Switch to Decorate to move it.'); homeUseItem(hit.id); return; }
     if(hit&&hit.k==='zone'){ if(hit.z.k==='stage') homeStage(); else if(hit.z.k==='car') homeRide(); else homeRender(H.dig.spots.length?'Tap a glowing mound to dig for treasure.':'No treasure left today. Come back tomorrow!'); return; }
-    const f=PET3D.rayFloor(hVP,nx,ny); if(!f) return; const ai=homeAreaOf(f[0],f[1]); if(ai===100){ const o2=homeNearest(f[0],f[1],true); if(o2){ homeExplore(o2); homeRender(o2.p.name+' goes exploring.'); } return; } if(ai>=0){ homeZoneUse(ai); return; } const o=homeNearest(f[0],f[1],true); if(o){ const sn=homeSnap(f[0],f[1]); homeCall(o,sn[0],sn[1]); } return; }
+    const f=PET3D.rayFloor(hVP,nx,ny); if(!f) return; { const ti=homeIslAt(f[0],f[1]); if(ti>=0){ const o3=homeNearest(f[0],f[1],true); if(o3&&homeIslTrip(o3,ti)){ homeRender(o3.p.name+' walks over the bridge to explore an island.'); return; } return homeRender('All your free pets are busy, or the island is out of reach.'); } } const ai=homeAreaOf(f[0],f[1]); if(ai===100){ const o2=homeNearest(f[0],f[1],true); if(o2){ homeExplore(o2); homeRender(o2.p.name+' goes exploring.'); } return; } if(ai>=0){ homeZoneUse(ai); return; } const o=homeNearest(f[0],f[1],true); if(o){ const sn=homeSnap(f[0],f[1]); homeCall(o,sn[0],sn[1]); } return; }
   if(hit&&hit.k==='item'){ hSel=hit.id; homeRender(); return; }
   if(hSel){ const f=PET3D.rayFloor(hVP,nx,ny); if(!f) return; const it=H.items.find(q=>q.id===hSel); if(!it) return; const sn=v=>Math.round(v/.25)*.25, L=homeLim(); const nx2=Math.max(-L,Math.min(L,sn(f[0]))), nz2=Math.max(-L,Math.min(L,sn(f[1])));
     if(!HWALL[it.id]&&PET3D.zoneList(H.land).some(q=>Math.hypot(q.x-nx2,q.z-nz2)<q.r+.2)) return homeRender('That spot belongs to a fun zone. Pick another.');
@@ -5428,7 +5456,7 @@ function homeLoop(t,dt){ const now=performance.now(); if(now-hLast<30) return; c
   const walk=hMode==='walk', wo=walk?hPets.find(q=>q.p===petActive()):null; if(wo){ const k=Math.min(1,dd*3); wCam.x+=(wo.x-wCam.x)*k; wCam.z+=(wo.z-wCam.z)*k; const nr=walkNear(); const b=$('walkAct'); const lab=nr?nr.lab:'Nothing near'; if(b.textContent!==lab){ b.textContent=lab; } b.disabled=!nr||!!wo.steps; }
   const R={world:H.world,land:H.land,zones:homeZn(),wild:homeWild(),items:H.items,pets:homePetsR(walk?petActive():null),fx:homeFxList(t),party:t<hParty,night:homeNight(),t:t,yaw:hYaw,pitch:hPit,zoom:hZoom,pan:1,size:640,sel:hMode==='deco'?hSel:'',wall:H.wall,floor:H.floor};
   if(walk){ R.tx=wCam.x; R.tz=wCam.z; R.ty=-.8; R.dist=10; }
-  else if((homeZn().length>=3||homeWild())&&hMode!=='deco'){ const own=hPets.filter(q=>!q.p.friend); if(own.length){ let sx=0,sz=0; own.forEach(q=>{ sx+=q.x; sz+=q.z; }); sx/=own.length; sz/=own.length; const k=Math.min(1,dd*1.5); hCam.x+=(sx-hCam.x)*k; hCam.z+=(sz-hCam.z)*k; } R.tx=hCam.x; R.tz=hCam.z; R.ty=-.8; R.dist=12+homeZn().length*1.1+(homeWild()?3:0); }
+  else if((homeZn().length>=3||homeWild()||hPets.some(q=>q.kind==='isl'))&&hMode!=='deco'){ let own=hPets.filter(q=>!q.p.friend); const away=own.filter(q=>q.kind==='isl'); if(away.length) own=away; if(own.length){ let sx=0,sz=0; own.forEach(q=>{ sx+=q.x; sz+=q.z; }); sx/=own.length; sz/=own.length; const k=Math.min(1,dd*1.5); hCam.x+=(sx-hCam.x)*k; hCam.z+=(sz-hCam.z)*k; } R.tx=hCam.x; R.tz=hCam.z; R.ty=-.8; R.dist=12+homeZn().length*1.1+(homeWild()?3:0); }
   const r=PET3D.room(R); if(!r) return; hVP=r.vp; const c=$('homeCv').getContext('2d'); c.drawImage(r.canvas,0,PET3D.SZ-640,640,640,0,0,640,640); }
 let pSet=0, hCam={x:0,z:0};
 function petScene(c,w,h,t,dt,p){ if(!pSet){ pSet=1; try{ PET3D.setSize(640); PET3D.preload(PETS.map(q=>q.sp)); }catch(e){} } const now=performance.now(); if(now-hLastP<32) return; const dd=Math.min(.06,(now-hLastP)/1000); hLastP=now; homeSimTick(t,dd); const H=homeData(); const o=hPets.find(q=>q.p===p)||hPets[0]; if(!o) return;
@@ -5515,8 +5543,8 @@ function homeWild(){ const H=homeData(); H.wild=H.wild||{}; return H.wild[H.worl
 function homeWR(){ if(!homeWild()) return null; const xe=PET3D.zoneExt(homeZn(),homeE()); return {x0:xe+.3,x1:xe+10.7,z0:-5.1,z1:5.1,cx:xe+5.5,cz:0,xe:xe}; }
 function homeExplore(o){ const wr=homeWR(); if(!wr) return; const st=[]; for(let i=0;i<3;i++) st.push({x:wr.cx+(R_()*2-1)*3.8,z:(R_()*2-1)*3.8,act:'run',dur:0,sp:1.4}); st.push({x:wr.cx+(R_()*2-1)*3.8,z:(R_()*2-1)*3.8,act:'idle',dur:1.4}); homeAssign(o,st,'wild'); }
 function homeRectsAll(){ const E=homeE(), L=E-.25, rs=[{x0:-L,x1:L,z0:-L,z1:L}]; const zr=homeZR(); const wr=homeWR(); if(wr) rs.push({x0:wr.x0-.3,x1:wr.x1,z0:wr.z0,z1:wr.z1}); if(zr.length||wr){ const xe=PET3D.zoneExt(homeZn(),E); rs.push({x0:E-.3,x1:xe+.4,z0:-.8,z1:.8}); zr.forEach(q=>rs.push({x0:q.x-2.6,x1:q.x+2.6,z0:q.z-2.7,z1:q.z+2.7})); } return rs; }
-function homeWalkable(x,z){ return homeRectsAll().some(r=>x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1); }
-function homeSnap(x,z){ let bx=x,bz=z,bd=1e9; homeRectsAll().forEach(r=>{ const cx=Math.max(r.x0,Math.min(r.x1,x)), cz=Math.max(r.z0,Math.min(r.z1,z)), d=Math.hypot(cx-x,cz-z); if(d<bd){ bd=d; bx=cx; bz=cz; } }); return [bx,bz]; }
+function homeWalkable(x,z){ return homeRectsAll().some(r=>x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1)||homeVWalk(x,z); }
+function homeSnap(x,z){ let bx=x,bz=z,bd=1e9; { const v=homeVSnap(x,z); if(v&&v.p&&v.d<.5){ return v.p; } } homeRectsAll().forEach(r=>{ const cx=Math.max(r.x0,Math.min(r.x1,x)), cz=Math.max(r.z0,Math.min(r.z1,z)), d=Math.hypot(cx-x,cz-z); if(d<bd){ bd=d; bx=cx; bz=cz; } }); return [bx,bz]; }
 function homeAreaOf(x,z){ const E=homeE(); if(Math.abs(x)<=E+.05&&Math.abs(z)<=E+.05) return -1; const wr=homeWR(); if(wr&&x>=wr.x0-.1) return 100; const zr=homeZR(); for(let i=0;i<zr.length;i++){ if(Math.abs(x-zr[i].x)<=2.65&&Math.abs(z-zr[i].z)<=2.65) return i; } return -2; }
 function homeRoute(o,steps){ if(!homeZn().length&&!homeWild()) return steps; const out=[]; let cx=o.x, cz=o.z; steps.forEach(s=>{ const a=homeAreaOf(cx,cz), b=homeAreaOf(s.x,s.z); if(a!==b){ if(a>=0) out.push({x:cx,z:0,act:'run',dur:0,sp:1.6}); if(b>=0) out.push({x:s.x,z:0,act:'run',dur:0,sp:1.6}); } out.push(s); cx=s.x; cz=s.z; }); return out; }
 function zEff(o,id0){ const id=ZMAP[id0]||id0; const p=o.p; if(p.friend) return; const d=todayKey(); if(!p.zv||p.zv.d!==d) p.zv={d:d}; const n=(p.zv[id]||0)+1, cap={kitchen:3,bedroom:3,living:3,pool:3,play:3,school:1,hospital:1,hotel:1,cinema:2}[id]||2; if(n>cap) return; p.zv[id]=n;
@@ -6235,7 +6263,7 @@ function settings(){ const ov=el('div','v25ov'); ov.id='v25set'; const c=el('div
  function sync(){ try{ refreshMenu(); }catch(e){} bs.forEach(q=>{ q.b.textContent=lab(q.id); }); }
  ids.forEach(id=>{ const o=$(id); if(!o||o.style.display==='none') return; const b=el('button','v25btn blue small',esc(lab(id))); bs.push({id:id,b:b});
   b.onclick=()=>{ if(id==='codeBtn'||id==='installBtn'){ ov.remove(); o.click(); return; } if(id==='musicBtn'){ ov.remove(); o.click(); return; } o.click(); setTimeout(sync,30); setTimeout(sync,200); }; c.appendChild(b); });
- sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.36.1')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
+ sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.37.0')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
 // ---- background: the pet's own 3D world with pets walking about ----
 let hubOn=false, last=0, ctx=cv.getContext('2d');
 function showHub(on){ if(on===hubOn) return; hubOn=on; document.body.classList.toggle('hub25on',on); if(on){ sync(); requestAnimationFrame(loop); } }
