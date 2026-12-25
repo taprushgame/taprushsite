@@ -512,8 +512,9 @@ html[data-theme="bright"] body .screen:not(#menu):not(#game){background:radial-g
 #hfsHint{position:absolute;left:12px;right:12px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 52px);justify-content:center;text-align:center;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000;pointer-events:none;background:rgba(10,8,32,.55);border-radius:12px;padding:6px 10px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:min(94vw,520px);z-index:99991}
 .hfs .v25hc{top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:99991}
 .hfs #joyWrap{z-index:99991}
-.hfs #walkAct{bottom:70px}
-.hfs #joyBase{bottom:70px}
+.hfs.walkm #hfsHint{display:none !important}
+.hfs #walkAct{bottom:78px;z-index:99993}
+.hfs #joyBase{bottom:78px}
 </style>
 <style id="v28css">.v28rw{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:6px 0}
 .v28rk{border-radius:14px;padding:6px 4px;background:linear-gradient(#3a3aa8,#22227a);border:2px solid #6a6ae0;display:flex;align-items:center;gap:6px;text-align:left}
@@ -542,7 +543,7 @@ html[data-theme="bright"] body .screen:not(#menu):not(#game){background:radial-g
 
 <div class="screen" id="menu">
   <h1>TAP <span>RUSH</span></h1>
-  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.37.0</small></p>
+  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.37.1</small></p>
   <div id="teaser"></div><div id="wishCard" style="display:none"></div><button class="socBtn socHero">Friends & Ranks</button>
   <button class="chal" id="chalBtn" style="display:none">ACCEPT CHALLENGE<small id="chalInfo"></small></button>
   <div class="durrow" id="durRow">
@@ -6263,7 +6264,7 @@ function settings(){ const ov=el('div','v25ov'); ov.id='v25set'; const c=el('div
  function sync(){ try{ refreshMenu(); }catch(e){} bs.forEach(q=>{ q.b.textContent=lab(q.id); }); }
  ids.forEach(id=>{ const o=$(id); if(!o||o.style.display==='none') return; const b=el('button','v25btn blue small',esc(lab(id))); bs.push({id:id,b:b});
   b.onclick=()=>{ if(id==='codeBtn'||id==='installBtn'){ ov.remove(); o.click(); return; } if(id==='musicBtn'){ ov.remove(); o.click(); return; } o.click(); setTimeout(sync,30); setTimeout(sync,200); }; c.appendChild(b); });
- sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.37.0')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
+ sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.37.1')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
 // ---- background: the pet's own 3D world with pets walking about ----
 let hubOn=false, last=0, ctx=cv.getContext('2d');
 function showHub(on){ if(on===hubOn) return; hubOn=on; document.body.classList.toggle('hub25on',on); if(on){ sync(); requestAnimationFrame(loop); } }
@@ -6283,7 +6284,7 @@ new MutationObserver(check).observe($('menu'),{attributes:true,attributeFilter:[
   const act={}; [['homeRot','Turn'],['homeAway','Put away'],['homeDone','Done']].forEach(a=>{ act[a[0]]=mkb(a[1],()=>{ const o=$(a[0]); if(o) o.click(); sync(); }); bar.appendChild(act[a[0]]); });
   wrap.appendChild(hint); wrap.appendChild(bar);
   const fb=mkb('\u26F6 Full screen',()=>toggle()); fb.id='hfsBtn'; wrap.appendChild(fb);
-  function sync(){ if(!on) return; document.querySelectorAll('#homeMode button').forEach(o=>{ const m=mb[o.getAttribute('data-m')]; if(m) m.classList.toggle('on',o.classList.contains('on')); }); const hb=$('homeBar'); const show=hb&&hb.style.display!=='none'; ['homeRot','homeAway','homeDone'].forEach(k=>{ act[k].style.display=show?'':'none'; }); const h=$('homeHint'); hint.textContent=h?h.textContent:''; }
+  function sync(){ if(!on) return; document.querySelectorAll('#homeMode button').forEach(o=>{ const m=mb[o.getAttribute('data-m')]; if(m) m.classList.toggle('on',o.classList.contains('on')); }); const hb=$('homeBar'); const show=hb&&hb.style.display!=='none'; ['homeRot','homeAway','homeDone'].forEach(k=>{ act[k].style.display=show?'':'none'; }); const h=$('homeHint'); hint.textContent=h?h.textContent:''; const wm=document.querySelector('#homeMode [data-m="walk"]'); wrap.classList.toggle('walkm',!!(wm&&wm.classList.contains('on'))); }
   let ph=null; function toggle(force){ on=(force===undefined)?!on:force; if(on){ if(!ph){ ph=document.createComment('hfs'); wrap.parentNode.insertBefore(ph,wrap); } document.body.appendChild(wrap); } else if(ph&&ph.parentNode){ ph.parentNode.insertBefore(wrap,ph); ph.parentNode.removeChild(ph); ph=null; } wrap.classList.toggle('hfs',on); document.body.style.overflow=on?'hidden':''; fb.textContent=on?'\u2715 Close':'\u26F6 Full screen';
     try{ if(on){ const r=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen; if(r) r.call(document.documentElement).catch(()=>{}); } else if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } }catch(e){}
     try{ if(on&&screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
