@@ -526,7 +526,7 @@ html[data-theme="bright"] body .screen:not(#menu):not(#game){background:radial-g
 
 <div class="screen" id="menu">
   <h1>TAP <span>RUSH</span></h1>
-  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.33.0</small></p>
+  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.33.1</small></p>
   <div id="teaser"></div><div id="wishCard" style="display:none"></div><button class="socBtn socHero">Friends & Ranks</button>
   <button class="chal" id="chalBtn" style="display:none">ACCEPT CHALLENGE<small id="chalInfo"></small></button>
   <div class="durrow" id="durRow">
@@ -1882,13 +1882,13 @@ function drumHit(k,v){ v=v||1;
   else if(k==='cym') noise(.07*v,.7,6000);
   else kick(.25*v); }
 function drumTap(S,idx,perfect){ const k=S.tap[idx%S.tap.length]; drumHit(k,perfect?1.25:1); if(perfect){ setTimeout(()=>{ noise(.08,.12,7000); },30); if(idx%4===3) drumHit('crash',.6); } }
-let mGenre=store.get('x36_genre','auto');
+let PB=false; let mGenre=store.get('x36_genre','auto');
 function genreLabel(){ if(mGenre==='auto') return 'On auto'; const g=GENRES.find(x=>x.id===mGenre); return g?g.name:'On auto'; }
 window.genreLabel=genreLabel;
 function openGenres(){
   const o=document.createElement('div'); o.className='v25ov'; o.id='genreOv'; const c=document.createElement('div'); c.className='v25card';
   const rb=document.createElement('div'); rb.className='v25rib'; rb.textContent='SONG STYLE'; c.appendChild(rb);
-  const sub=document.createElement('div'); sub.className='v25sub'; sub.textContent='Pick a music style. Your taps play that style\'s real drums and percussion.'; c.appendChild(sub);
+  const sub=document.createElement('div'); sub.className='v25sub'; sub.textContent='Pick a music style. Your taps play flowing notes in that style, and the song after your run plays as a beat.'; c.appendChild(sub);
   const grid=document.createElement('div'); grid.className='gnr'; c.appendChild(grid);
   const items=GENRES.map(g=>[g.id,g.name]).concat([['auto','On auto'],['off','Music off']]); const bts={};
   function mark(){ const cur=music?mGenre:'off'; items.forEach(it=>bts[it[0]].classList.toggle('on',it[0]===cur)); }
@@ -1942,7 +1942,10 @@ function songStep(S,step,L,lvl){
   _m=true;
   const sb=step%8, bar=Math.floor(step/8), prog=(Math.floor(bar/4)%2)?S.progB:S.progA, d=prog[bar%4];
   const base=S.key+SHIFT[(lvl-1)%6];
+  if(!PB&&sb===0) [0,2,4].forEach(o=>padNote(hz(base+24+sd(S,d+o)),2.0,.03));
   if(S.gfl==='nodrum'&&L>=1&&sb%2===0) noise(.03,.05,6500);
+  if(!PB&&L>=3 && (S.gfl==='off'?sb%2===1:sb%2===0)){ const t=S.arp[(step>>1)%S.arp.length]; voice(S.kind==='pan'?'pluck':S.kind,hz(fitSemi(base+36+sd(S,d+[0,2,4,7][t]))),.035,.5); }
+  if(!PB&&L>=4 && sb%4===2){ const m=S.mel[(bar*2+(sb>>2))%S.mel.length]; voice('bell',hz(fitSemi(base+36+sd(S,m))),.03,.7); }
   if(S.kick[sb] && (L>=1 || sb%4===0)) kick(sb%4===0?.3:.2);
   if(L>=1 && S.snare && S.snare[sb]) noise(.12,.12,2500);
   if(L>=1 && S.hat[sb]) noise(sb%2?.06:.04,.04,8000);
@@ -1952,7 +1955,7 @@ function songStep(S,step,L,lvl){
 }
 // your taps play the melody of the song, in tune with the chord that is playing
 function songTapNote(S,idx,perfect,step,lvl){
-  if(S.tap){ drumTap(S,idx,perfect); return; }
+  if(S.tap&&PB){ drumTap(S,idx,perfect); return; }
   const bar=Math.floor(Math.max(0,step)/8), prog=(Math.floor(bar/4)%2)?S.progB:S.progA, d=prog[bar%4];
   let deg=S.mel[idx%S.mel.length];
   if(idx%2===0){ let best=deg,bd=9; for(let x=deg-3;x<=deg+3;x++){ const m=(((x-d)%7)+7)%7; if(m===0||m===2||m===4){ const dist=Math.abs(x-deg); if(dist<bd){ bd=dist; best=x; } } } deg=best; }
@@ -2017,8 +2020,8 @@ function playSong(e){
   const END=300;
   vPlay.timer=setInterval(()=>{
     const v=vPlay; if(!v) return; v.step++; const st=v.step, L=Math.min(4,Math.floor(st/10)), lvl=1+Math.floor(st/90); v.L=L;
-    songStep(S,st,L,lvl);
-    if(st>=4&&st%2===0&&st<END-6){ const perf=(v.tap%4===3); songTapNote(S,v.tap,perf,st,lvl); const deg=S.mel[v.tap%S.mel.length]; v.rings.push({x:20+deg/9*260,y:30+Math.random()*50,r:4,a:1,h:(S.key*30+deg*22)%360,big:perf}); v.tap++; }
+    (PB=true,songStep(S,st,L,lvl),PB=false);
+    if(st>=4&&st%2===0&&st<END-6){ const perf=(v.tap%4===3); (PB=true,songTapNote(S,v.tap,perf,st,lvl),PB=false); const deg=S.mel[v.tap%S.mel.length]; v.rings.push({x:20+deg/9*260,y:30+Math.random()*50,r:4,a:1,h:(S.key*30+deg*22)%360,big:perf}); v.tap++; }
     if(st>=END){ voice(S.kind==='pan'?'pluck':S.kind,hz(fitSemi(S.key+36+sd(S,0))),.2,2.2); stopSong(); }
   },STEP_MS);
   const cv=$('vizCv'), c=cv.getContext('2d');
@@ -4818,7 +4821,7 @@ function mgStartMusic(){
   try{ unlockAudio(); ensureAudio(); }catch(err){ return; }
   const S=songOf(e.seed); mgM={S:S,step:0,tap:0,m:music}; music=true;
   mgM.timer=setInterval(()=>{ const v=mgM; if(!v) return; v.step++; const st=v.step, L=Math.min(3,Math.floor(st/10)), lvl=1+Math.floor(st/90);
-    try{ songStep(S,st,L,lvl); if(st>=4&&st%2===0){ songTapNote(S,v.tap,(v.tap%4===3),st,lvl); v.tap++; } }catch(err){}
+    try{ (PB=true,songStep(S,st,L,lvl),PB=false); if(st>=4&&st%2===0){ (PB=true,songTapNote(S,v.tap,(v.tap%4===3),st,lvl),PB=false); v.tap++; } }catch(err){}
     if(st>=300) mgStopMusic(); },STEP_MS);
 }
 function mgSongLabel(){ const v=vaultGet(), sel=store.get('tr2_mgsong','off'); if(!v.length) return 'No songs yet. Finish a Tap Tap run with 5+ points and its song is saved to your Song Vault.'; if(sel==='off') return 'Music in games: Off'; if(sel==='shuf') return 'Music in games: Shuffle my songs'; const e=v.find(z=>mgSongId(z)===sel); return e?'Music in games: '+songOf(e.seed).title:'Music in games: Off'; }
@@ -6145,7 +6148,7 @@ function settings(){ const ov=el('div','v25ov'); ov.id='v25set'; const c=el('div
  function sync(){ try{ refreshMenu(); }catch(e){} bs.forEach(q=>{ q.b.textContent=lab(q.id); }); }
  ids.forEach(id=>{ const o=$(id); if(!o||o.style.display==='none') return; const b=el('button','v25btn blue small',esc(lab(id))); bs.push({id:id,b:b});
   b.onclick=()=>{ if(id==='codeBtn'||id==='installBtn'){ ov.remove(); o.click(); return; } if(id==='musicBtn'){ ov.remove(); o.click(); return; } o.click(); setTimeout(sync,30); setTimeout(sync,200); }; c.appendChild(b); });
- sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.33.0')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
+ sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.33.1')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
 // ---- background: the pet's own 3D world with pets walking about ----
 let hubOn=false, last=0, ctx=cv.getContext('2d');
 function showHub(on){ if(on===hubOn) return; hubOn=on; document.body.classList.toggle('hub25on',on); if(on){ sync(); requestAnimationFrame(loop); } }
