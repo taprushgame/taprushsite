@@ -526,7 +526,7 @@ html[data-theme="bright"] body .screen:not(#menu):not(#game){background:radial-g
 
 <div class="screen" id="menu">
   <h1>TAP <span>RUSH</span></h1>
-  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.32.1</small></p>
+  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.33.0</small></p>
   <div id="teaser"></div><div id="wishCard" style="display:none"></div><button class="socBtn socHero">Friends & Ranks</button>
   <button class="chal" id="chalBtn" style="display:none">ACCEPT CHALLENGE<small id="chalInfo"></small></button>
   <div class="durrow" id="durRow">
@@ -1748,9 +1748,10 @@ function kick(vol){
 // A minor groove: Am - F - C - G, one bar = 8 steps
 const PROGS=[{r:[0,-4,3,-2],t:[3,4,4,4]},{r:[0,-2,-4,-2],t:[3,4,4,4]},{r:[-4,-2,0,0],t:[4,4,3,3]}], SC=[0,3,5,7,10];
 let mStyle=store.get('tr2_mstyle','song'), sStyle=store.get('tr2_sstyle','song');
+if(!store.get('x40_beats',false)){ sStyle='song'; mStyle='song'; store.set('tr2_sstyle','song'); store.set('tr2_mstyle','song'); store.set('x40_beats',true); }
 if(!store.get('tr2_song_mig',false)){ mStyle='song'; sStyle='song'; store.set('tr2_mstyle','song'); store.set('tr2_sstyle','song'); store.set('tr2_song_mig',true); }
 const MORDER=['song','groove','arcade','beat','pan','off'], SORDER=['song','soft','arcade','glass','pan','off'];
-const SNAME={song:'Song',soft:'Soft',arcade:'Arcade',glass:'Glass',pan:'Handpan'};
+const SNAME={song:'Beats',soft:'Soft',arcade:'Arcade',glass:'Glass',pan:'Handpan'};
 const MUSIC={
   groove:{name:'Groove', progs:PROGS, kickV:.35, hatV:.07, hatHP:7000, bassSteps:[0,3,4,6], bassO:24, bassD:.22, bassW:'sawtooth', bassV:.08, arpPat:[0,'t',7,12], arpMod:1, arpO:24, arpW:'square', arpV:.025, snareL:4, snareV:.12},
   arcade:{name:'Arcade', progs:[{r:[3,-2,0,-4],t:[4,4,3,4]},{r:[-4,-2,3,0],t:[4,4,4,3]}], kickV:.28, hatV:.05, hatHP:9000, bassSteps:[0,2,4,6], bassO:24, bassD:.12, bassW:'square', bassV:.05, arpPat:[0,'t',7,12,7,'t'], arpMod:1, arpO:36, arpW:'square', arpV:.03, snareL:9, snareV:.1},
@@ -1856,13 +1857,38 @@ const GENRES=(function(){ const P=s=>s.split('').map(Number);
  G('world','World Music',['dorian','mixolydian'],'10010010','01110110','00001000',[0,3,6],['pan','bell'],'triangle',null),
  G('worship','Gospel / Worship',['major','lydian'],'10001000','00000000','00001000',[0,4],['organ','strings','keys'],'sine',[[0,4,5,3],[3,0,4,5]])
  ]; })();
+
+const TAPS={afro:'kick conga shaker clap conga cow kick shaker',rnb:'kick rim hat clap kick hat snare hat',hiphop:'kick hat snare 808 hat kick clap hat',pop:'kick hat clap hat kick hat snare tamb',rock:'kick hat snare hat kick kick snare crash',jazz:'ride brush ride kick ride brush ride rim',blues:'kick hat snare hat kick brush snare hat',soul:'kick tamb clap hat kick rim clap hat',gospel:'clap kick clap tamb clap kick clap crash',reggae:'rim kick hat rim kick hat snare hat',dancehall:'kick snare hat kick snare tamb kick rim',amapiano:'log shaker log clap shaker log shaker clap',highlife:'conga cow conga kick clap conga cow shaker',country:'kick brush snare brush kick brush snare tamb',classical:'timp tri timp tri timp cym timp tri',edm:'kick hat clap kick hat clap kick crash',house:'kick ohat clap ohat kick ohat clap ohat',techno:'kick hat kick rim kick hat kick clap',latin:'conga clave conga cow bongo clave conga tamb',reggaeton:'kick snare kick snare hat kick snare tamb',folk:'kick tamb snare tamb kick tamb snare tamb',metal:'kick kick snare kick kick crash snare kick',disco:'kick ohat clap ohat kick ohat clap ohat',funk:'kick hat snare hat hat kick snare rim',indie:'kick hat snare hat kick tamb snare hat',alt:'kick hat snare rim kick hat snare crash',acoustic:'kick shaker rim shaker kick shaker rim tamb',opera:'timp tri cym timp tri timp cym tri',world:'bongo conga shaker clave tamb conga bongo cow',worship:'kick tamb clap tamb kick tri clap tamb'};
+function drumHit(k,v){ v=v||1;
+  if(k==='kick') kick(.3*v);
+  else if(k==='snare'){ noise(.16*v,.14,2200); beep(190,.08,'triangle',.12*v); }
+  else if(k==='clap'){ noise(.12*v,.05,1800); setTimeout(()=>noise(.12*v,.05,1800),22); setTimeout(()=>noise(.14*v,.12,1800),48); }
+  else if(k==='hat') noise(.06*v,.04,8500);
+  else if(k==='ohat') noise(.07*v,.2,7500);
+  else if(k==='shaker') noise(.06*v,.07,6500);
+  else if(k==='tamb'){ noise(.07*v,.1,9000); setTimeout(()=>noise(.05*v,.08,9000),45); }
+  else if(k==='rim') beep(1700,.03,'square',.06*v);
+  else if(k==='clave'){ beep(2400,.05,'sine',.14*v); beep(1900,.04,'sine',.06*v); }
+  else if(k==='cow'){ beep(800,.14,'square',.05*v); beep(540,.16,'square',.05*v); }
+  else if(k==='conga'){ beep(260,.12,'sine',.22*v); beep(520,.05,'sine',.08*v); }
+  else if(k==='bongo'){ beep(420,.08,'sine',.2*v); beep(840,.04,'sine',.07*v); }
+  else if(k==='808'){ beep(55,.45,'sine',.38*v); beep(110,.15,'sine',.12*v); }
+  else if(k==='log'){ beep(98,.32,'sine',.32*v); beep(196,.1,'sine',.12*v); }
+  else if(k==='crash'){ noise(.12*v,.6,5000); }
+  else if(k==='ride'){ noise(.05*v,.3,9000); beep(5200,.12,'sine',.015*v); }
+  else if(k==='brush') noise(.05*v,.14,3200);
+  else if(k==='timp'){ beep(98,.55,'sine',.32*v); beep(147,.3,'sine',.1*v); }
+  else if(k==='tri') beep(3200,.5,'sine',.05*v);
+  else if(k==='cym') noise(.07*v,.7,6000);
+  else kick(.25*v); }
+function drumTap(S,idx,perfect){ const k=S.tap[idx%S.tap.length]; drumHit(k,perfect?1.25:1); if(perfect){ setTimeout(()=>{ noise(.08,.12,7000); },30); if(idx%4===3) drumHit('crash',.6); } }
 let mGenre=store.get('x36_genre','auto');
 function genreLabel(){ if(mGenre==='auto') return 'On auto'; const g=GENRES.find(x=>x.id===mGenre); return g?g.name:'On auto'; }
 window.genreLabel=genreLabel;
 function openGenres(){
   const o=document.createElement('div'); o.className='v25ov'; o.id='genreOv'; const c=document.createElement('div'); c.className='v25card';
   const rb=document.createElement('div'); rb.className='v25rib'; rb.textContent='SONG STYLE'; c.appendChild(rb);
-  const sub=document.createElement('div'); sub.className='v25sub'; sub.textContent='Pick the kind of music your beat plays. Tap one to hear it.'; c.appendChild(sub);
+  const sub=document.createElement('div'); sub.className='v25sub'; sub.textContent='Pick a music style. Your taps play that style\'s real drums and percussion.'; c.appendChild(sub);
   const grid=document.createElement('div'); grid.className='gnr'; c.appendChild(grid);
   const items=GENRES.map(g=>[g.id,g.name]).concat([['auto','On auto'],['off','Music off']]); const bts={};
   function mark(){ const cur=music?mGenre:'off'; items.forEach(it=>bts[it[0]].classList.toggle('on',it[0]===cur)); }
@@ -1878,7 +1904,7 @@ function makeSong(rnd){
   const GN=(mGenre==='auto')?pick(GENRES):(GENRES.find(x=>x.id===mGenre)||pick(GENRES));
   const mode=pick(GN.modes);
   const bright=(mode==='major'||mode==='lydian'||mode==='mixolydian'), pool=bright?SPROG.bright:SPROG.dark;
-  const gp=GN.prog||pool; const S={gname:GN.name,gfl:GN.fl,snare:GN.snare,mode:mode,sc:SCL[mode],key:Math.floor(rnd()*12),progA:pick(gp),progB:pick(gp),
+  const gp=GN.prog||pool; const S={gid:GN.id,tap:(TAPS[GN.id]||TAPS.pop).split(' '),gname:GN.name,gfl:GN.fl,snare:GN.snare,mode:mode,sc:SCL[mode],key:Math.floor(rnd()*12),progA:pick(gp),progB:pick(gp),
     kind:pick(GN.kinds),bassK:GN.bk,kick:GN.kick,hat:GN.hat,
     bass:GN.bass,arp:pick([[0,1,2,1],[0,2,1,2],[2,1,0,1],[0,1,2,3]]),
     title:pick(TADJ)+' '+pick(TNOUN)};
@@ -1916,18 +1942,17 @@ function songStep(S,step,L,lvl){
   _m=true;
   const sb=step%8, bar=Math.floor(step/8), prog=(Math.floor(bar/4)%2)?S.progB:S.progA, d=prog[bar%4];
   const base=S.key+SHIFT[(lvl-1)%6];
-  if(sb===0) [0,2,4].forEach(o=>padNote(hz(base+24+sd(S,d+o)),2.0,.03));
+  if(S.gfl==='nodrum'&&L>=1&&sb%2===0) noise(.03,.05,6500);
   if(S.kick[sb] && (L>=1 || sb%4===0)) kick(sb%4===0?.3:.2);
   if(L>=1 && S.snare && S.snare[sb]) noise(.12,.12,2500);
   if(L>=1 && S.hat[sb]) noise(sb%2?.06:.04,.04,8000);
   if(L>=2 && S.bass.indexOf(sb)>=0) beep(hz(base+12+sd(S,d)),.28,S.bassK,.17);
-  if(L>=3 && (S.gfl==='off'?sb%2===1:sb%2===0)){ const t=S.arp[(step>>1)%S.arp.length]; voice(S.kind==='pan'?'pluck':S.kind,hz(fitSemi(base+36+sd(S,d+[0,2,4,7][t]))),.035,.5); }
   if(L>=3 && !S.snare && (sb===2||sb===6)) noise(.1,.1,1800);
-  if(L>=4 && sb%4===2){ const m=S.mel[(bar*2+(sb>>2))%S.mel.length]; voice('bell',hz(fitSemi(base+36+sd(S,m))),.03,.7); }
   _m=false;
 }
 // your taps play the melody of the song, in tune with the chord that is playing
 function songTapNote(S,idx,perfect,step,lvl){
+  if(S.tap){ drumTap(S,idx,perfect); return; }
   const bar=Math.floor(Math.max(0,step)/8), prog=(Math.floor(bar/4)%2)?S.progB:S.progA, d=prog[bar%4];
   let deg=S.mel[idx%S.mel.length];
   if(idx%2===0){ let best=deg,bd=9; for(let x=deg-3;x<=deg+3;x++){ const m=(((x-d)%7)+7)%7; if(m===0||m===2||m===4){ const dist=Math.abs(x-deg); if(dist<bd){ bd=dist; best=x; } } } deg=best; }
@@ -6120,7 +6145,7 @@ function settings(){ const ov=el('div','v25ov'); ov.id='v25set'; const c=el('div
  function sync(){ try{ refreshMenu(); }catch(e){} bs.forEach(q=>{ q.b.textContent=lab(q.id); }); }
  ids.forEach(id=>{ const o=$(id); if(!o||o.style.display==='none') return; const b=el('button','v25btn blue small',esc(lab(id))); bs.push({id:id,b:b});
   b.onclick=()=>{ if(id==='codeBtn'||id==='installBtn'){ ov.remove(); o.click(); return; } if(id==='musicBtn'){ ov.remove(); o.click(); return; } o.click(); setTimeout(sync,30); setTimeout(sync,200); }; c.appendChild(b); });
- sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.32.1')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
+ sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.33.0')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
 // ---- background: the pet's own 3D world with pets walking about ----
 let hubOn=false, last=0, ctx=cv.getContext('2d');
 function showHub(on){ if(on===hubOn) return; hubOn=on; document.body.classList.toggle('hub25on',on); if(on){ sync(); requestAnimationFrame(loop); } }
