@@ -536,7 +536,7 @@ html[data-theme="bright"] body .screen:not(#menu):not(#game){background:radial-g
 
 <div class="screen" id="menu">
   <h1>TAP <span>RUSH</span></h1>
-  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.40.1</small></p>
+  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.40.2</small></p>
   <div id="teaser"></div><div id="wishCard" style="display:none"></div><button class="socBtn socHero">Friends & Ranks</button>
   <button class="chal" id="chalBtn" style="display:none">ACCEPT CHALLENGE<small id="chalInfo"></small></button>
   <div class="durrow" id="durRow">
@@ -3625,7 +3625,7 @@ function endGame(){
   if(personal) lines.push(['mint',personal]);
   if(g.mode==='challenge'){ const df=s-g.chal; lines.unshift(df>0?['pink','YOU WON BY '+df]:(df===0?['gold','TIE!']:['pink','LOST BY '+(-df)+' · REMATCH?'])); }
   {
-    const eCoins=Math.max(1,Math.round((1+Math.floor(g.score/90)+Math.floor(g.perfects/14)+Math.floor((g.chains||0)/2)+2*(g.cores||0)+Math.floor((g.zCoins||0)/5))*petMult()*wdMult())), eXp=6+Math.floor(g.score/45)+Math.floor(g.hits/10);
+    const eCoins=Math.max(1,Math.round((1+Math.floor(g.score/90)+Math.floor(g.perfects/14)+Math.floor((g.chains||0)/2)+2*(g.cores||0)+Math.floor((g.zCoins||0)/5))*petMult()*(window.wdMult?window.wdMult():1))), eXp=6+Math.floor(g.score/45)+Math.floor(g.hits/10);
     if((g.goldHits||0)>=5){ const gt=giftRoll(g.goldHits>=40); lines.push(['gold','ZONE GIFT: '+gt]); }
     const l0=lvlInfo(xp).lv; RES.xp0=xp; xp+=eXp; coins+=eCoins; RES.xp1=xp; RES.eXp=eXp; RES.eCoins=eCoins; RES.l0=l0; const l1=lvlInfo(xp).lv; let lvB=0;
     if(l1>l0){ for(let L=l0+1;L<=l1;L++) lvB+=12+4*L; coins+=lvB; }
@@ -6022,7 +6022,7 @@ function settings(){ const ov=el('div','v25ov'); ov.id='v25set'; const c=el('div
  function sync(){ try{ refreshMenu(); }catch(e){} bs.forEach(q=>{ q.b.textContent=lab(q.id); }); }
  ids.forEach(id=>{ const o=$(id); if(!o||o.style.display==='none') return; const b=el('button','v25btn blue small',esc(lab(id))); bs.push({id:id,b:b});
   b.onclick=()=>{ if(id==='codeBtn'||id==='installBtn'){ ov.remove(); o.click(); return; } if(id==='musicBtn'){ ov.remove(); o.click(); return; } o.click(); setTimeout(sync,30); setTimeout(sync,200); }; c.appendChild(b); });
- sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.40.1')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
+ sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.40.2')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
 // ---- background: the pet's own 3D world with pets walking about ----
 let hubOn=false, last=0, ctx=cv.getContext('2d');
 function showHub(on){ if(on===hubOn) return; hubOn=on; document.body.classList.toggle('hub25on',on); if(on){ sync(); requestAnimationFrame(loop); } }
@@ -6086,7 +6086,7 @@ function wdUI(){ document.querySelectorAll('.wdOv').forEach(x=>x.remove()); cons
   Object.keys(WD_NAME).forEach(k=>{ const l=wdLvW(k); card.appendChild(mkE('div','display:flex;justify-content:space-between;font-size:13px;padding:3px 4px;'+(k===w?'color:#ffd447;font-weight:900':'opacity:.85'),'')).innerHTML='<span>'+WD_NAME[k]+'</span><span>'+'\u2605'.repeat(l)+'\u2606'.repeat(5-l)+'</span>'; });
   const x=mkE('button','width:100%;margin-top:10px;padding:10px;border:0;border-radius:12px;font-weight:900;background:#333;color:#fff;cursor:pointer','CLOSE'); x.onclick=()=>ov.remove(); card.appendChild(x);
   document.body.appendChild(ov); }
-window.wdUI=wdUI;
+window.wdUI=wdUI; window.wdMult=wdMult;
 function addCtl(){ const c=$('homeCv'); if(!c||!c.parentNode||$('v25hc')) return; const w=el('div','v25hc'); w.id='v25hc'; const mk=(t,fn)=>{ const b=el('button','secondary',t); b.onclick=fn; w.appendChild(b); return b; };
   const bf=mk('\u{1F30D} Whole world',()=>{ v25Fit=!v25Fit; hPan.x=hPan.z=0; bf.classList.toggle('on',v25Fit); if(v25Fit){ hZoom=Math.min(hZoom,1); } });
   const bp=mk('\u270B Move view',()=>{ panMode=!panMode; bp.classList.toggle('on',panMode); });
