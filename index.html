@@ -536,7 +536,7 @@ html[data-theme="bright"] body .screen:not(#menu):not(#game){background:radial-g
 
 <div class="screen" id="menu">
   <h1>TAP <span>RUSH</span></h1>
-  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.39.0</small></p>
+  <p class="tag">Hit the beat. Build the combo. Trigger the RUSH.<br><small style='opacity:.75'>Version 0.40.0</small></p>
   <div id="teaser"></div><div id="wishCard" style="display:none"></div><button class="socBtn socHero">Friends & Ranks</button>
   <button class="chal" id="chalBtn" style="display:none">ACCEPT CHALLENGE<small id="chalInfo"></small></button>
   <div class="durrow" id="durRow">
@@ -1271,6 +1271,23 @@ const GLBT={"dog":[0.791,0.226,0.0,0.644,0.443,0.485,1.049,0.239,0.966,0.197,0.7
         else if(st.s==='open'){ boxS(sc,0,h+.2,0,.35,.2,.24,dc([.6,.4,.2]),'wood'); boxS(sc,0,h+.45,0,.36,.07,.25,dc([1.7,1.4,.3]),'soft'); ball(sc,0,h+.9+bob,0,.14,dc([2,1.8,.5]),'glow'); }
         else if(st.s==='done'){ ball(sc,0,h+.3,0,.17,dc([.5,1.6,.6]),'soft'); } }
       sc.pop(); });
+    // ---- v0.40 WONDER: a landmark that grows as you upgrade it ----
+    if(R.lm>0){ const lv=Math.min(5,R.lm|0); let wx=0,wz=0,ok=false; const hh=(w.charCodeAt(0)*7+w.length*13)%628/100;
+      for(let r=E+5;r<=X+6&&!ok;r+=1.2){ for(let k=0;k<18&&!ok;k++){ const a=hh+k*.349; const x=Math.cos(a)*r, z=Math.sin(a)*r; let g=Math.hypot(x,z)>=E+4.2; isl.forEach(o=>{ if(Math.hypot(x-o.x,z-o.z)<o.s+3.8) g=false; }); if(g){ wx=x; wz=z; ok=true; } } }
+      if(!ok){ wx=Math.cos(hh)*(X+5); wz=Math.sin(hh)*(X+5); }
+      const WC={cozy:[1.7,1.2,.8],garden:[.5,1.6,1.1],farm:[1.7,1.1,.4],beach:[1.8,1.8,1.9],desert:[1.8,1.4,.6],snow:[1.2,1.6,2.0],candy:[2.0,.8,1.3],jungle:[.4,1.5,.6],space:[.8,.9,2.0]}[w]||[1.7,1.4,.8];
+      const wc=dc(WC), wd=dc([WC[0]*.62,WC[1]*.62,WC[2]*.62]), gold=dc([2,1.6,.4]), sd=dc(pal.side);
+      sc.push(wx,0,wz);
+      if(pal.water) cyl(sc,0,-1.49,0,3.6,.03,[2.2*dim,2.3*dim,2.4*dim],'soft');
+      cyl(sc,0,-.95,0,2.9,.95,sd,'soft'); cyl(sc,0,.02,0,3.0,.07,dc([pal.top[0]*1.12,pal.top[1]*1.12,pal.top[2]*1.12]),'soft'); cyl(sc,0,.1,0,2.8,.06,dc(pal.top),'soft');
+      cyl(sc,0,.3,0,1.5,.14,wd,'wood');
+      cyl(sc,0,.9,0,1.0,.45,wc,'soft'); sc.part('t',0,1.75,0,1.15,.45,1.15,wd,wd,'soft',0,0,0);
+      if(lv>=2){ cyl(sc,0,1.5,0,.85,.12,gold,'metal'); cyl(sc,0,2.15,0,.8,.5,wc,'soft'); sc.part('t',0,3.05,0,.95,.45,.95,wd,wd,'soft',0,0,0); for(let k=0;k<4;k++){ const a=k*1.571+.78; boxS(sc,Math.cos(a)*.82,2.15,Math.sin(a)*.82,.1,.18,.1,dc([2,2,2.2]),'glow'); } }
+      if(lv>=3){ cyl(sc,0,3.7,0,.55,.7,wc,'soft'); cyl(sc,0,4.45,0,.62,.08,gold,'metal'); sc.part('t',0,5.1,0,.7,.55,.7,wd,wd,'soft',0,0,0); cyl(sc,0,5.95,0,.025,.4,dc([1.6,1.6,1.7]),'metal'); const fl=Math.sin(t*3)*.15; sc.part('q',.3,6.15,0,.3,.17,.02,dc([2,.5,.5]),dc([2,.5,.5]),'cloth',0,fl,0); }
+      if(lv>=4){ for(let k=0;k<6;k++){ const a=k*1.047; cyl(sc,Math.cos(a)*1.55,.75,Math.sin(a)*1.55,.14,.55,dc([1.9,1.9,2.0]),'metal'); ball(sc,Math.cos(a)*1.55,1.4,Math.sin(a)*1.55,.2,gold,'glow'); } ball(sc,0,6.5,0,.32+.04*Math.sin(t*4),dc([2.2,2,.9]),'glow'); }
+      if(lv>=5){ for(let k=0;k<2;k++){ const rr=2.1+k*.6; for(let j=0;j<22;j++){ const a=j/22*6.283+t*(.7-k*1.2); ball(sc,Math.cos(a)*rr,3.2+k*1.6+Math.sin(a*2+t)*.25,Math.sin(a)*rr,.09,gold,'glow'); } }
+        cyl(sc,0,13,0,.12,7,dc([2.4,2.1,.9]),'glow'); for(let j=0;j<5;j++){ const a=t*1.4+j*1.257; ball(sc,Math.cos(a)*.6,7+((t*1.6+j*.5)%4)*1.2,Math.sin(a)*.6,.1,dc([2.3,2.3,2.6]),'glow'); } }
+      sc.pop(); }
     // drifting clouds, birds, boats, fish
     for(let i=0;i<12;i++){ const a=i*.9+t*.012*(1+i%3), r=X+6+(i%4)*5, y=(i%3===0)?-1.2:3.5+(i%4)*1.2, c=dc([1.15,1.15,1.2]); if(w==='space'||w==='cozy') continue; const x=Math.cos(a)*r, z=Math.sin(a)*r, k=1+vhash(i,5)*.8; ball(sc,x,y,z,1.1*k,c,'soft'); ball(sc,x+1.0*k,y-.1,z+.3,.8*k,c,'soft'); ball(sc,x-1.0*k,y-.15,z-.2,.75*k,c,'soft'); ball(sc,x+.3,y+.5*k,z,.7*k,c,'soft'); }
     isl.forEach(o=>{ if(o.i%2===0&&!il[o.i]){ const y=1.4+Math.sin(t*2+o.i)*.15, sp=t*2.2+o.i; sc.part('y',o.x,y,o.z,.2,.04,.2,dc([2,1.6,.3]),dc([2,1.6,.3]),'glow',Math.PI/2,sp,0); } });
@@ -3608,7 +3625,7 @@ function endGame(){
   if(personal) lines.push(['mint',personal]);
   if(g.mode==='challenge'){ const df=s-g.chal; lines.unshift(df>0?['pink','YOU WON BY '+df]:(df===0?['gold','TIE!']:['pink','LOST BY '+(-df)+' · REMATCH?'])); }
   {
-    const eCoins=Math.max(1,Math.round((1+Math.floor(g.score/90)+Math.floor(g.perfects/14)+Math.floor((g.chains||0)/2)+2*(g.cores||0)+Math.floor((g.zCoins||0)/5))*petMult())), eXp=6+Math.floor(g.score/45)+Math.floor(g.hits/10);
+    const eCoins=Math.max(1,Math.round((1+Math.floor(g.score/90)+Math.floor(g.perfects/14)+Math.floor((g.chains||0)/2)+2*(g.cores||0)+Math.floor((g.zCoins||0)/5))*petMult()*wdMult())), eXp=6+Math.floor(g.score/45)+Math.floor(g.hits/10);
     if((g.goldHits||0)>=5){ const gt=giftRoll(g.goldHits>=40); lines.push(['gold','ZONE GIFT: '+gt]); }
     const l0=lvlInfo(xp).lv; RES.xp0=xp; xp+=eXp; coins+=eCoins; RES.xp1=xp; RES.eXp=eXp; RES.eCoins=eCoins; RES.l0=l0; const l1=lvlInfo(xp).lv; let lvB=0;
     if(l1>l0){ for(let L=l0+1;L<=l1;L++) lvB+=12+4*L; coins+=lvB; }
@@ -5886,7 +5903,7 @@ function finish(){ try{ if(window.v25EndNext) v25EndNext(); }catch(e){} }
 window.v25EndNext=function(){ const sc=$('endScreen'); if(!sc) return; let n=$('v25endNext'); const L=v25Next(); if(!n){ n=el('div','v25next'); n.id='v25endNext'; const ag=$('againBtn'); ag.parentNode.insertBefore(n,ag); } const it=L[0]; n.innerHTML='<span class="i">'+it.i+'</span><div>'+esc(it.t)+'<small>'+esc(it.s)+'</small></div>'; n.onclick=()=>{ try{ toMenu(); }catch(e){} setTimeout(it.f,200); }; };
 // ---------- ranks: texts + prizes ----------
 window.v25RewardText=function(isW){ if(SOC.scope==='fr') return isW?'Friends circle: 1st 600 - 2nd 400 - 3rd 250 coins':'Friends circle: 1st 3000 - 2nd 2000 - 3rd 1200 coins'; return isW?'1st 3000  -  2nd 2000  -  3rd 1500  -  4th to 10th 500 coins':'1st 15000  -  2nd 10000  -  3rd 7500  -  4th to 10th 2500 coins'; };
-window.v25PrizeText=function(isW){ if(SOC.scope==='fr') return isW?'+ Treat foods for the top 3 friends':'+ Food, and the winner gets the Friend Star skin'; return isW?'1st: Koala pet + skin + food. 2nd: skin + food. 3rd: food. 4th-10th: coins':'1st: Unicorn pet + skin + food. 2nd: skin + food. 3rd: food. 4th-10th: coins'; };
+window.v25PrizeText=function(isW){ if(SOC.scope==='fr') return isW?'+ Treat foods for the top 3 friends':'+ Food, and the winner gets the Friend Star skin'; return isW?'1st: skin + food + 3000 coins. 2nd: skin + food. 3rd: food. 4th-10th: coins':'1st: skin + food + 15000 coins. 2nd: skin + food. 3rd: food. 4th-10th: coins'; };
 function applyPrize(str){ const out=[]; String(str||'').split(',').forEach(tk=>{ const p=tk.split(':'); if(p[0]==='f'&&INV&&INV.food&&p[1]){ const n=+p[2]||1; INV.food[p[1]]=(INV.food[p[1]]||0)+n; const f=FOODS.find(q=>q[0]===p[1]); out.push(['\u{1F356}',n+' x '+(f?f[1]:p[1])]); } else if(p[0]==='s'){ if(skinsOwned.indexOf(p[1])<0) skinsOwned.push(p[1]); const k=SKINS.find(q=>q.id===p[1]); out.push(['\u{1F3AF}',(k?k.n:p[1])+' target skin']); } else if(p[0]==='p'&&PSP[p[1]]){ PETS.push(newPet(p[1],0,'',true)); out.push(['\u{1F43E}','New pet: '+PSP[p[1]].n]); } }); try{ invSave(); petsSave(); saveProg(); }catch(e){} return out; }
 window.v25Apply=applyPrize; window.v25Tools={overlay:overlay,closeCard:closeCard,confetti:confetti,sfx:sfx};
 window.v25Reward=function(x){ const items=applyPrize(x.prize); const ov=overlay(), card=el('div','v25card'); const circle=x.scope==='fr'; card.appendChild(el('div','v25rays')); card.appendChild(el('div','v25rib',(x.kind==='week'?'WEEKLY':'MONTHLY')+(circle?' FRIENDS':'')+' PRIZE')); const h=el('div','v25hero'); h.innerHTML=x.rank<=3?socMedal(x.rank,110):'\u{1F3C5}'; h.style.fontSize='40px'; card.appendChild(h); card.appendChild(el('div','v25big','#'+x.rank+(circle?' among friends':' on the board'))); if(x.coins) card.appendChild(el('div','v25ev','<span>\u2B50</span><div>+'+x.coins+' coins</div>')); items.forEach((it,i)=>{ const r=el('div','v25ev','<span>'+it[0]+'</span><div>'+esc(it[1])+'</div>'); r.style.animationDelay=(.3+i*.25)+'s'; card.appendChild(r); }); const b=el('button','v25btn gold','COLLECT'); b.onclick=()=>closeCard(ov,card); card.appendChild(b); ov.appendChild(card); confetti(ov,80); sfx([500,700,900,1200,1500]); };
@@ -6005,7 +6022,7 @@ function settings(){ const ov=el('div','v25ov'); ov.id='v25set'; const c=el('div
  function sync(){ try{ refreshMenu(); }catch(e){} bs.forEach(q=>{ q.b.textContent=lab(q.id); }); }
  ids.forEach(id=>{ const o=$(id); if(!o||o.style.display==='none') return; const b=el('button','v25btn blue small',esc(lab(id))); bs.push({id:id,b:b});
   b.onclick=()=>{ if(id==='codeBtn'||id==='installBtn'){ ov.remove(); o.click(); return; } if(id==='musicBtn'){ ov.remove(); o.click(); return; } o.click(); setTimeout(sync,30); setTimeout(sync,200); }; c.appendChild(b); });
- sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.39.0')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
+ sync(); const pv=el('a',null,'Privacy policy','display:block;margin-top:10px;color:#ffd166;font-weight:800'); pv.href='privacy.html'; pv.target='_blank'; c.appendChild(pv); c.appendChild(el('div','v25sub','Version 0.40.0')); const b=el('button','v25btn gold small','DONE'); b.onclick=()=>ov.remove(); c.appendChild(b); ov.appendChild(c); document.body.appendChild(ov); }
 // ---- background: the pet's own 3D world with pets walking about ----
 let hubOn=false, last=0, ctx=cv.getContext('2d');
 function showHub(on){ if(on===hubOn) return; hubOn=on; document.body.classList.toggle('hub25on',on); if(on){ sync(); requestAnimationFrame(loop); } }
@@ -6037,11 +6054,44 @@ new MutationObserver(check).observe($('menu'),{attributes:true,attributeFilter:[
 window.v25Hub={sync:sync,check:check}; if(/[?&]dev=1/.test(location.search)) window.__ev=function(c){ return eval(c); };
 // ================= 3D HOME: whole-world view, pan, pinch, drag furniture =================
 window.hPan={x:0,z:0}; window.v25Fit=false; let panMode=false;
-const _room=PET3D.room; PET3D.room=function(R){ try{ if(R&&R.world) R.il=homeIslMap(); }catch(e){} if(R&&R.pan&&hMode!=='walk'){ const E=homeE(), zi=R.zones||[], xe=PET3D.zoneExt(zi,E)+(R.wild?10.7:0), dx=(zi.length||R.wild)?(xe-E)/2:0; if(v25Fit){ R.tx=dx; R.tz=0; R.pitch=Math.max(R.pitch||.62,.88); R.zoom=(R.zoom||1)*Math.min(.82,4.6/Math.max(4.6,(xe+E)/2))*(window.hFar&&window.hFar()?.78:1); } else if(R.tx===undefined) R.tx=dx; R.tx+=hPan.x; R.tz=(R.tz||0)+hPan.z; } return _room.call(PET3D,R); };
+const _room=PET3D.room; PET3D.room=function(R){ try{ if(R&&R.world){ R.il=homeIslMap(); R.lm=wdLv(); } }catch(e){} if(R&&R.pan&&hMode!=='walk'){ const E=homeE(), zi=R.zones||[], xe=PET3D.zoneExt(zi,E)+(R.wild?10.7:0), dx=(zi.length||R.wild)?(xe-E)/2:0; if(v25Fit){ R.tx=dx; R.tz=0; R.pitch=Math.max(R.pitch||.62,.88); R.zoom=(R.zoom||1)*Math.min(.82,4.6/Math.max(4.6,(xe+E)/2))*(window.hFar&&window.hFar()?.78:1); } else if(R.tx===undefined) R.tx=dx; R.tx+=hPan.x; R.tz=(R.tz||0)+hPan.z; } return _room.call(PET3D,R); };
+
+// ===== v0.40 WONDER: build a landmark for each world =====
+const WD_NAME={cozy:'Grand Manor',garden:'Crystal Greenhouse',farm:'Golden Windmill',beach:'Beacon Lighthouse',desert:'Sun Pyramid',snow:'Ice Palace',candy:'Candy Castle',jungle:'Sky Temple',space:'Star Beacon'};
+const WD_COST=[20000,45000,90000,180000,350000];
+const WD_LVN=['Foundation','Walls and roof','Grand tower','Crown and pillars','LEGENDARY - sky beam'];
+function wdAll(){ const H=homeData(); H.wd=H.wd||{}; return H.wd; }
+function wdLvW(w){ const o=wdAll()[w]; return o?o.lv|0:0; }
+function wdLv(){ try{ return wdLvW(homeData().world); }catch(e){ return 0; } }
+function wdMult(){ return 1+0.05*wdLv(); }
+function wdTotal(){ let n=0; Object.keys(WD_NAME).forEach(w=>{ n+=wdLvW(w); }); return n; }
+function wdPend(w){ const o=wdAll()[w]; if(!o||!o.lv) return 0; const h=Math.min(2,Math.floor((Date.now()-(o.t||Date.now()))/(6*3600e3))); return h*o.lv*250; }
+const WD_MS=[[5,'Builder'],[12,'Architect'],[20,'Master Builder'],[30,'Wonder Lord'],[45,'World Legend']];
+function wdTitle(){ const n=wdTotal(); let t='Settler'; WD_MS.forEach(m=>{ if(n>=m[0]) t=m[1]; }); return t; }
+function wdUI(){ document.querySelectorAll('.wdOv').forEach(x=>x.remove()); const H=homeData(), w=H.world, lv=wdLvW(w);
+  const mkE=(tag,css,txt)=>{ const e=document.createElement(tag); if(css) e.style.cssText=css; if(txt!==undefined) e.textContent=txt; return e; };
+  const ov=mkE('div','position:fixed;inset:0;z-index:100000;background:rgba(5,3,25,.72);display:flex;align-items:center;justify-content:center;padding:12px'); ov.className='wdOv'; ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  const card=mkE('div','width:min(400px,100%);max-height:88vh;overflow:auto;background:linear-gradient(#5a2a8a,#1d1055);border:2px solid #ffd447;border-radius:20px;padding:14px;color:#fff;font-family:system-ui,sans-serif'); ov.appendChild(card);
+  card.appendChild(mkE('div','font-weight:900;font-size:20px;text-align:center;color:#ffd447','WORLD WONDER'));
+  card.appendChild(mkE('div','text-align:center;font-weight:900;font-size:18px;margin-top:4px',WD_NAME[w]||'Wonder'));
+  const pips=mkE('div','display:flex;gap:6px;justify-content:center;margin:8px 0'); for(let i=0;i<5;i++) pips.appendChild(mkE('div','width:34px;height:12px;border-radius:6px;background:'+(i<lv?'linear-gradient(#ffe36b,#f0a020)':'rgba(255,255,255,.2)'))); card.appendChild(pips);
+  card.appendChild(mkE('div','text-align:center;font-size:13px;opacity:.9',lv?('Level '+lv+' of 5: '+WD_LVN[lv-1]):'Not built yet. Build it and watch it grow on your world map!'));
+  card.appendChild(mkE('div','background:rgba(255,255,255,.1);border-radius:12px;padding:10px;margin:10px 0;font-size:13px','Perk: +'+(lv*5)+'% coins from every run while this is your world'+(lv<5?' (next level +'+((lv+1)*5)+'%)':' (MAX)')+'. Tribute chest: '+(lv*250)+' coins every 6 hours.'));
+  const pend=wdPend(w); if(pend>0){ const cb=mkE('button','width:100%;padding:12px;border:0;border-radius:12px;font-weight:900;font-size:15px;margin-bottom:8px;background:linear-gradient(#5fe38a,#1fa850);color:#073;cursor:pointer','COLLECT TRIBUTE +'+pend+' coins'); cb.onclick=()=>{ const o=wdAll()[w]; coins+=pend; o.t=Date.now(); saveProg(); invSave(); try{ socToastNow('+'+pend+' coins from your Wonder!'); }catch(e){} wdUI(); try{ refreshMenu(); }catch(e){} }; card.appendChild(cb); }
+  else if(lv>0){ const o=wdAll()[w]; const left=Math.max(0,6*3600e3-((Date.now()-(o.t||Date.now()))%(6*3600e3))); card.appendChild(mkE('div','text-align:center;font-size:12px;opacity:.8;margin-bottom:8px','Next tribute chest in '+Math.floor(left/3600e3)+'h '+Math.floor(left/60e3)%60+'m')); }
+  if(lv<5){ const cost=WD_COST[lv]; const ub=mkE('button','width:100%;padding:14px;border:0;border-radius:14px;font-weight:900;font-size:16px;cursor:pointer;background:'+(coins>=cost?'linear-gradient(#ffd447,#f0a020)':'#666')+';color:#2a1800',(lv?'UPGRADE TO LEVEL '+(lv+1):'BUILD')+'  -  '+cost.toLocaleString()+' coins'); ub.onclick=()=>{ if(coins<cost){ try{ socToastNow('Not enough coins. Keep playing!'); }catch(e){} return; } if(!spend(cost)) return; const a=wdAll(); a[w]=a[w]||{lv:0,t:Date.now()}; a[w].lv=lv+1; if(!lv) a[w].t=Date.now(); invSave(); try{ beep(660,.15,'triangle',.12); setTimeout(()=>beep(990,.2,'triangle',.12),160); setTimeout(()=>beep(1320,.3,'triangle',.12),340); }catch(e){} try{ homeRender(); }catch(e){} try{ socToastNow(WD_NAME[w]+' is now level '+(lv+1)+'!'); }catch(e){} wdUI(); try{ refreshMenu(); }catch(e){} }; card.appendChild(ub); }
+  const tn=wdTotal(), nx=WD_MS.find(m=>tn<m[0]);
+  card.appendChild(mkE('div','margin-top:12px;font-weight:900;text-align:center','Wonder collection: '+tn+' / 45 stars  -  Title: '+wdTitle()));
+  card.appendChild(mkE('div','text-align:center;font-size:12px;opacity:.85;margin:2px 0 8px',nx?('Next title "'+nx[1]+'" at '+nx[0]+' stars'):'You are a World Legend!'));
+  Object.keys(WD_NAME).forEach(k=>{ const l=wdLvW(k); card.appendChild(mkE('div','display:flex;justify-content:space-between;font-size:13px;padding:3px 4px;'+(k===w?'color:#ffd447;font-weight:900':'opacity:.85'),'')).innerHTML='<span>'+WD_NAME[k]+'</span><span>'+'\u2605'.repeat(l)+'\u2606'.repeat(5-l)+'</span>'; });
+  const x=mkE('button','width:100%;margin-top:10px;padding:10px;border:0;border-radius:12px;font-weight:900;background:#333;color:#fff;cursor:pointer','CLOSE'); x.onclick=()=>ov.remove(); card.appendChild(x);
+  document.body.appendChild(ov); }
+window.wdUI=wdUI;
 function addCtl(){ const c=$('homeCv'); if(!c||!c.parentNode||$('v25hc')) return; const w=el('div','v25hc'); w.id='v25hc'; const mk=(t,fn)=>{ const b=el('button','secondary',t); b.onclick=fn; w.appendChild(b); return b; };
   const bf=mk('\u{1F30D} Whole world',()=>{ v25Fit=!v25Fit; hPan.x=hPan.z=0; bf.classList.toggle('on',v25Fit); if(v25Fit){ hZoom=Math.min(hZoom,1); } });
   const bp=mk('\u270B Move view',()=>{ panMode=!panMode; bp.classList.toggle('on',panMode); });
   mk('\u{1F3DD} Island trials',()=>trialsUI());
+  mk('\u{1F3F0} Wonder',()=>wdUI());
   mk('\u21BA Reset',()=>{ v25Fit=false; hPan.x=hPan.z=0; hZoom=1; hYaw=-.6; hPit=.62; bf.classList.remove('on'); });
   c.parentNode.appendChild(w); }
 addCtl();
@@ -6075,16 +6125,18 @@ function season(){ const d=new Date(); return d.getMonth()===0?d.getFullYear()-1
 const DAY=864e5;
 function fstart(){ let s=gs('x26_start',0); if(!s){ const old=gs('tr2_plays',0)>0; s=old?-1:(function(){ const d=new Date(); d.setHours(0,0,0,0); return d.getTime(); })(); ss('x26_start',s); } return s; }
 function legacy(){ return fstart()<0; }
-function sfx(){ return legacy()?String(season()):('n'+fstart()); }
-function fend(){ return legacy()?new Date(season()+1,0,25,23,59,59):new Date(fstart()+37*DAY-1000); }
-function active(){ if(legacy()){ const d=new Date(), m=d.getMonth(), D=d.getDate(); return (m===11&&D>=15)||(m===0&&D<=25); } return Date.now()<fend().getTime(); }
+function sfx(){ return legacy()?String(season()):('n'+fyear()); }
+function fyear(){ if(legacy()) return season(); const d=new Date(fstart()); return d.getMonth()===0?d.getFullYear()-1:d.getFullYear(); }
+function fend(){ return new Date(fyear()+1,0,25,23,59,59); }
+function fbase(){ return legacy()?new Date(fyear(),11,20).getTime():Math.max(fstart(),new Date(fyear(),11,1).getTime()); }
+function active(){ const n=Date.now(); if(legacy()){ const d=new Date(), m=d.getMonth(), D=d.getDate(); return (m===11&&D>=15)||(m===0&&D<=25); } return n>=fbase()&&n<=fend().getTime(); }
 function endsIn(){ const e=fend(), s=Math.max(0,Math.floor((e-new Date())/1000)); const d=Math.floor(s/86400), h=Math.floor(s/3600)%24; return d+'d '+h+'h'; }
 const DOORS=[['c:300'],['f:treat:2'],['c:400'],['f:gourmet:1'],['c:600,s:xmas_tree'],['c:1500,f:gourmet:3,s:xmas_santa,p:penguin'],['c:500'],['f:treat:3'],['c:600'],['f:gourmet:2'],['c:800,s:xmas_bell'],['c:1000,s:xmas_fire,f:gourmet:2'],['c:2500,f:gourmet:3,s:xmas_ny,p:fox']];
 const DNAME0=['Dec 20','Dec 21','Dec 22','Dec 23','Christmas Eve','CHRISTMAS DAY','Dec 26','Dec 27','Dec 28','Dec 29','Dec 30','New Year Eve','NEW YEAR'];
 for(let i=13;i<37;i++){ const r=i%3; DOORS.push([r===0?'c:'+(500+(i%4)*100):(r===1?'f:treat:'+(2+i%2):'f:gourmet:1,c:300')]); }
 DOORS[17]=['c:1200,s:xmas_snow,f:gourmet:2']; DOORS[24]=['c:2000,f:gourmet:3']; DOORS[36]=['c:6000,f:gourmet:5,p:panda,s:xmas_ny'];
 const BIG=[4,5,11,12,17,24,36]; function dnm(i){ if(legacy()) return DNAME[i]; return i===5?'CHRISTMAS DAY':(i===12?'NEW YEAR':(i===17?'Three Kings':(i===36?'FINALE':'Day '+(i+1)))); } const DNAME=[]; for(let i=0;i<37;i++){ DNAME.push(i<13?DNAME0[i]:(i===17?'Three Kings':(i===36?'FINALE':new Date(2027,0,i-11).toLocaleString('en',{month:'short'})+' '+(i-11)))); }
-function doorDate(i){ return legacy()?new Date(season(),11,20+i):new Date(fstart()+i*DAY); }
+function doorDate(i){ return legacy()?new Date(season(),11,20+i):new Date(fbase()+i*DAY); }
 function calKey(){ return 'x26_cal_'+sfx(); }
 const MS=[[10,'c:400'],[25,'f:treat:3'],[50,'c:800,s:xmas_snow'],[90,'f:gourmet:3,c:1200'],[150,'c:2000,s:xmas_bell'],[250,'c:3500,p:penguin,s:xmas_santa'],[400,'c:4000,s:xmas_fire,f:gourmet:4'],[600,'c:8000,p:panda,s:xmas_ny']];
 function flk(){ return gs('x26_flk_'+sfx(),0); }
